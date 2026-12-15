@@ -1,4 +1,5 @@
 import styles from "./App.module.scss";
+import { DebugClock } from "@components/DebugClock";
 import { LanguageSwitch } from "@components/LanguageSwitch";
 import { List } from "@components/List";
 import { NowPlaying } from "@components/NowPlaying";
@@ -28,6 +29,8 @@ function App() {
       <div className={styles.body}>
         <List />
       </div>
+
+      <DebugClock />
     </div>
   );
 }

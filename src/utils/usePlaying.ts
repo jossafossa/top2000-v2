@@ -1,4 +1,5 @@
 import { useGetPlayedQuery, useGetYearQuery } from "../store";
+import { isClockChanged } from "./clock";
 import { getPlaying, isOnAir } from "./getPlaying";
 import { useNow } from "./useNow";
 import { YEARS } from "./years";
@@ -11,13 +12,16 @@ export const usePlaying = () => {
   const { data: list = [] } = useGetYearQuery(YEARS[0]);
   const isPlaying = isOnAir(list, now);
   const { data: played } = useGetPlayedQuery(undefined, {
-    skip: !isPlaying,
+    skip: !isPlaying || isClockChanged(),
     pollingInterval: POLLING_INTERVAL,
   });
 
   return {
     now,
     isOnAir: isPlaying,
-    playing: isPlaying ? getPlaying(list, played, now) : undefined,
+    playing: isPlaying
+      ? // The radio only says what it plays at the real time
+        getPlaying(list, isClockChanged() ? undefined : played, now)
+      : undefined,
   };
 };

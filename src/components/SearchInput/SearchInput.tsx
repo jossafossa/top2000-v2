@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import classNames from "classnames";
+import { DEBUG_QUERY, openDebugSettings } from "@utils/debugSettings";
 import { t } from "@utils/translate";
 import { useListParams } from "@utils/useListParams";
 import styles from "./SearchInput.module.scss";
@@ -26,7 +27,13 @@ export const SearchInput = ({ className }: SearchInputProps) => {
       ref={ref}
       type="search"
       className={classNames(styles.input, className)}
-      onChange={({ target }) => setSearchQuery(target.value)}
+      onChange={({ target }) => {
+        if (target.value.toLowerCase() === DEBUG_QUERY) {
+          target.value = "";
+          openDebugSettings();
+        }
+        setSearchQuery(target.value);
+      }}
       defaultValue={searchQuery}
       placeholder={label}
       aria-label={label}
