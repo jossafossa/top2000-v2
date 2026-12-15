@@ -1,4 +1,5 @@
 import { getTrackId } from "@utils/getTrackId";
+import { isOutdated, readYear, writeYear } from "@utils/yearCache";
 
 export type Track = {
   id: string;
@@ -67,15 +68,18 @@ type ApiResponse = {
 };
 
 const BASE_URL = "https://www.nporadio2.nl/api/charts/";
-const STORAGE_KEY = "songs";
 
-const downSize = (inputUrl: string, width: number, height: number) => {
+const downSize = (inputUrl: string) => {
   const url = new URL(inputUrl);
-  url.searchParams.set("width", String(width));
-  url.searchParams.set("height", String(height));
+  url.searchParams.set("width", "200");
+  url.searchParams.set("height", "200");
 
   return url.toString();
 };
+
+const UNKNOWN_IMAGE = downSize(
+  "https://www.nporadio2.nl/images/unknown_track_m.webp"
+);
 
 export class Top2000Api {
   private pendingYears = new Map<string, Promise<Track[]>>();
@@ -85,28 +89,12 @@ export class Top2000Api {
     return `${BASE_URL}${prefix}top-2000-van-${year}-12-25`;
   }
 
-  getCachedTracks(): Record<string, Track[]> {
-    const songs = window.localStorage.getItem(STORAGE_KEY);
-
-    return songs ? this.decompress(JSON.parse(songs)) : {};
-  }
-
-  cacheYear(year: string, data: Track[]) {
-    // Read again before writing: another request can have added a year
-    const songs = this.getCachedTracks();
-    songs[year] = data;
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(this.compress(songs))
-    );
-  }
-
-  /** Downloads a year. Simultaneous calls for the same year share one request. */
-  fetchYear(year: string) {
+  /** Simultaneous calls for the same year share one request */
+  getYear(year: string) {
     const pending = this.pendingYears.get(year);
     if (pending) return pending;
 
-    const request = this.downloadYear(year).finally(() =>
+    const request = this.loadYear(year).finally(() =>
       this.pendingYears.delete(year)
     );
     this.pendingYears.set(year, request);
@@ -114,34 +102,33 @@ export class Top2000Api {
     return request;
   }
 
+  private async loadYear(year: string) {
+    const cached = await readYear(year);
+    if (cached && !isOutdated(year, cached.cachedAt)) return cached.tracks;
+
+    try {
+      const tracks = await this.downloadYear(year);
+      await writeYear(year, tracks);
+
+      return tracks;
+    } catch (error) {
+      // An outdated list is better than none
+      if (cached) return cached.tracks;
+      throw error;
+    }
+  }
+
   private async downloadYear(year: string) {
     const result = await fetch(this.getURL(year));
-    const tracks = this.transformResponse(await result.json());
 
-    this.cacheYear(year, tracks);
-
-    return tracks;
-  }
-
-  async getYear(year: string) {
-    return this.getCachedTracks()[year] ?? this.fetchYear(year);
-  }
-
-  async getYears(years: string[]) {
-    // Parsing the cache is expensive, so read it once for all years
-    const cache = this.getCachedTracks();
-    const entries = await Promise.all(
-      years.map(
-        async (year) =>
-          [year, cache[year] ?? (await this.fetchYear(year))] as const
-      )
-    );
-
-    return Object.fromEntries(entries);
+    return this.transformResponse(await result.json());
   }
 
   async getSongs(years: string[]): Promise<EnhancedTrack[]> {
-    const tracks = this.compress(await this.getYears(years));
+    const tracksPerYear = await Promise.all(
+      years.map(async (year) => [year, await this.getYear(year)] as const)
+    );
+    const tracks = this.mergeYears(Object.fromEntries(tracksPerYear));
 
     return tracks
       .map((track) => this.enhanceTrack(track))
@@ -170,53 +157,39 @@ export class Top2000Api {
     };
   }
 
-  decompress(songs: MultiYearTrack[]): Record<string, Track[]> {
-    const years: Record<string, Track[]> = {};
+  /** One entry per song, with the info from the newest year it was in */
+  mergeYears(years: Record<string, Track[]>): MultiYearTrack[] {
+    const songs = new Map<string, MultiYearTrack>();
 
-    for (const song of songs) {
-      for (const year in song.positions) {
-        years[year] ??= [];
-        years[year].push({
-          ...song,
-          position: song.positions[year],
-          apiPrefPosition: song.previousPositions[year],
+    // Numeric keys are always in ascending order, so the newest year comes last
+    for (const year in years) {
+      for (const track of years[year]) {
+        const song = songs.get(track.id);
+        const hasCover = track.image !== UNKNOWN_IMAGE;
+
+        songs.set(track.id, {
+          ...track,
+          image: song && !hasCover ? song.image : track.image,
+          positions: { ...song?.positions, [year]: track.position },
+          previousPositions: {
+            ...song?.previousPositions,
+            [year]: track.apiPrefPosition,
+          },
         });
       }
     }
 
-    return years;
-  }
-
-  compress(years: Record<string, Track[]>): MultiYearTrack[] {
-    const tracks = new Map<string, MultiYearTrack>();
-
-    for (const year in years) {
-      for (const song of years[year]) {
-        let track = tracks.get(song.id);
-        if (!track) {
-          track = { ...song, positions: {}, previousPositions: {} };
-          tracks.set(song.id, track);
-        }
-        track.positions[year] = song.position;
-        track.previousPositions[year] = song.apiPrefPosition;
-      }
-    }
-
-    return Array.from(tracks.values());
+    return Array.from(songs.values());
   }
 
   transformResponse(response: ApiResponse): Track[] {
     return response.positions.map((apiTrack) => {
       const { track, position } = apiTrack;
-      const coverURL =
-        track.coverUrl ??
-        "https://www.nporadio2.nl/images/unknown_track_m.webp";
-
       return {
         id: getTrackId(apiTrack),
         artist: track.artist,
         title: track.title,
-        image: downSize(coverURL, 200, 200),
+        image: track.coverUrl ? downSize(track.coverUrl) : UNKNOWN_IMAGE,
         position: position.current,
         apiPrefPosition: position.previous,
       };
