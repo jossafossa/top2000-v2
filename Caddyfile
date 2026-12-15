@@ -1,0 +1,43 @@
+{
+	admin off
+	persist_config off
+	auto_https off # the proxy in front of the container handles https
+
+	log {
+		format json
+	}
+
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:{$PORT:3000} {
+	log {
+		format json
+	}
+
+	root * dist
+	encode gzip
+
+	# A missing asset must be a 404, never index.html. During a deploy the old
+	# container gets requests for the new asset names, and Cloudflare would cache
+	# the page it answers with as if it were the script.
+	handle /assets/* {
+		@found file
+		@missing not file
+
+		header @found Cache-Control "public, max-age=31536000, immutable"
+		header @missing Cache-Control "no-store"
+		respond @missing 404
+
+		file_server
+	}
+
+	# Every other path is a client side route.
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

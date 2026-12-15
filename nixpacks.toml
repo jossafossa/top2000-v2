@@ -1,0 +1,3 @@
+# Use our own Caddyfile instead of the one Nixpacks generates for a SPA.
+[start]
+cmd = "exec caddy run --config /app/Caddyfile --adapter caddyfile 2>&1"

@@ -6,6 +6,12 @@ import path from "path";
 export default defineConfig({
   plugins: [react()],
 
+  build: {
+    rollupOptions: {
+      output: { entryFileNames: "assets/app-[hash].js" },
+    },
+  },
+
   // @ aliasses
   resolve: {
     alias: {
