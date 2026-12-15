@@ -24,3 +24,20 @@ $breakpoints: (
   outline: 2px solid var(--color);
   outline-offset: 3px;
 }
+
+@mixin control {
+  --height: 24px;
+  height: var(--height);
+  padding-inline: 8px;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--foreground);
+
+  @include breakpoint(sm) {
+    --height: 32px;
+  }
+
+  @include focus {
+    @include focus-border;
+  }
+}
