@@ -5,10 +5,25 @@ import { stripDiacritics } from "./stripDiacritics";
 const getWords = ({ title, artist }: Pick<Track, "title" | "artist">) =>
   stripDiacritics(`${title} ${artist}`.toLowerCase()).match(/[a-z0-9]+/g) ?? [];
 
+/** Things that NPO writes differently from year to year */
+const SPELLINGS: [RegExp, string][] = [
+  [/^\(i just\)/g, "i just"],
+  [/\(.*?\)/g, ""],
+  [/\b(the|ft|feat|featuring|and|en)\b/g, ""],
+  [/in['’](?=\s|$)/g, "ing"],
+  [/\btill\b/g, "til"],
+  [/\bfourth\b/g, "4th"],
+  [/\blady antebellum\b/g, "lady a"],
+  [/^empire state of mind.*broken down$/g, "empire state of mind"],
+];
+
 const getName = ({ title, artist }: Track) =>
-  [title.replace(/\(.*?\)/g, ""), artist]
+  [title, artist]
     .map((text) =>
-      stripDiacritics(text.toLowerCase()).replace(/[^a-z0-9]/g, "")
+      SPELLINGS.reduce(
+        (name, [spelling, replacement]) => name.replace(spelling, replacement),
+        stripDiacritics(text.toLowerCase())
+      ).replace(/[^a-z0-9]/g, "")
     )
     .join("|");
 
