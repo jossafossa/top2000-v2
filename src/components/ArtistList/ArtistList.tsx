@@ -1,19 +1,15 @@
 import { LazyScroller } from "@components/LazyScroller";
 import { Artist } from "@components/Artist";
-import { useArtists } from "@components/ArtistsContext";
+import { ROW_HEIGHT } from "@components/TrackRow";
+import { useArtists } from "@utils/useArtists";
 
-type ArtistListProps = {
-  height: number;
-};
-
-export const ArtistList = ({ height }: ArtistListProps) => {
+export const ArtistList = () => {
   const { artists, isLoading } = useArtists();
-  console.log("artists", artists);
 
   return (
     <LazyScroller
-      height={height}
-      items={artists || []}
+      height={ROW_HEIGHT}
+      items={artists}
       isLoading={isLoading}
       renderItem={(artist, index) => (
         <Artist key={`${artist.artist}-${index}`} {...artist} />

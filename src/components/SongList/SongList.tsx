@@ -1,21 +1,20 @@
 import { LazyScroller } from "@components/LazyScroller";
 import { Song } from "@components/Song";
-import { useSongs } from "@components/SongsContext";
+import { ROW_HEIGHT } from "@components/TrackRow";
+import { useListParams } from "@utils/useListParams";
+import { useSongs } from "@utils/useSongs";
 
-type SongListProps = {
-  height: number;
-};
-
-export const SongList = ({ height }: SongListProps) => {
+export const SongList = () => {
   const { songs, isLoading } = useSongs();
+  const { sortType } = useListParams();
 
   return (
     <LazyScroller
-      height={height}
-      items={songs || []}
+      height={ROW_HEIGHT}
+      items={songs}
       isLoading={isLoading}
       renderItem={(song, index) => (
-        <Song key={`${song.id}-${index}`} {...song} />
+        <Song key={`${song.id}-${index}`} song={song} sortType={sortType} />
       )}
     />
   );

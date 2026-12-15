@@ -1,4 +1,4 @@
-import { useTrackId } from "@utils/useTrackId";
+import { getTrackId } from "@utils/getTrackId";
 
 export type Track = {
   id: string;
@@ -12,21 +12,20 @@ export type Track = {
 };
 
 export type MultiYearTrack = Track & {
-  positions: Record<number, number>;
-  previousPositions: Record<number, number>;
+  positions: Record<string, number>;
+  previousPositions: Record<string, number>;
 };
 
 export type EnhancedTrack = MultiYearTrack & {
   totalChange: number;
   averageChange: number;
-  changes: Record<string, number>;
   averagePosition: number;
 };
 
 export type Artist = {
   artist: string;
   tracks: Track[];
-  amountOfSongs?: number;
+  amountOfSongs: number;
   image: string;
 };
 
@@ -63,172 +62,117 @@ type ApiResponse = {
   positions: ApiTrack[];
 };
 
-const getCurrentYear = () => {
-  const today = new Date();
-
-  const isAfterChristmas = today.getMonth() === 11 && today.getDate() >= 14;
-
-  const offset = isAfterChristmas ? 0 : 1;
-  return today.getFullYear() - offset;
-};
-
-const getYears = (start: number, end: number) => {
-  return Array.from(
-    { length: end - start + 1 },
-    (_, index) => start + index
-  ).reverse();
-};
+const BASE_URL = "https://www.nporadio2.nl/api/charts/";
+const STORAGE_KEY = "songs";
 
 const downSize = (inputUrl: string, width: number, height: number) => {
   const url = new URL(inputUrl);
-  const params = new URLSearchParams(url.search);
-  params.set("width", width.toString());
-  params.set("height", height.toString());
+  url.searchParams.set("width", String(width));
+  url.searchParams.set("height", String(height));
 
-  return `${url.origin}${url.pathname}?${params.toString()}`;
+  return url.toString();
 };
+
 export class Top2000Api {
-  baseURL: string;
-  constructor() {
-    this.baseURL = "https://www.nporadio2.nl/api/charts/";
-  }
+  private pendingYears = new Map<string, Promise<Track[]>>();
 
   getURL(year: string) {
-    if (Number(year) < 2024) return `${this.baseURL}top-2000-van-${year}-12-25`;
-    return `${this.baseURL}npo-radio-2-top-2000-van-${year}-12-25`;
+    const prefix = Number(year) < 2024 ? "" : "npo-radio-2-";
+    return `${BASE_URL}${prefix}top-2000-van-${year}-12-25`;
   }
 
   getCachedTracks(): Record<string, Track[]> {
-    const songs = window.localStorage.getItem("songs");
+    const songs = window.localStorage.getItem(STORAGE_KEY);
 
     return songs ? this.decompress(JSON.parse(songs)) : {};
   }
 
-  getCachedYear(year: string): Track[] {
-    const songs = this.getCachedTracks();
-    return songs[year] ?? false;
-  }
-
   cacheYear(year: string, data: Track[]) {
+    // Read again before writing: another request can have added a year
     const songs = this.getCachedTracks();
     songs[year] = data;
-    window.localStorage.setItem("songs", JSON.stringify(this.compress(songs)));
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(this.compress(songs))
+    );
   }
 
-  async getYear(year: string) {
-    const cache = this.getCachedYear(year);
-    if (cache) return cache;
+  /** Downloads a year. Simultaneous calls for the same year share one request. */
+  fetchYear(year: string) {
+    const pending = this.pendingYears.get(year);
+    if (pending) return pending;
 
+    const request = this.downloadYear(year).finally(() =>
+      this.pendingYears.delete(year)
+    );
+    this.pendingYears.set(year, request);
+
+    return request;
+  }
+
+  private async downloadYear(year: string) {
     const result = await fetch(this.getURL(year));
-    const json = await result.json();
-    const tracks = this.transformResponse(json);
+    const tracks = this.transformResponse(await result.json());
 
     this.cacheYear(year, tracks);
 
     return tracks;
   }
 
+  async getYear(year: string) {
+    return this.getCachedTracks()[year] ?? this.fetchYear(year);
+  }
+
   async getYears(years: string[]) {
-    const list = await Promise.all(years.map((year) => this.getYear(year)));
-    return Object.fromEntries(
-      list.map((tracks, index) => [years[index], tracks])
+    // Parsing the cache is expensive, so read it once for all years
+    const cache = this.getCachedTracks();
+    const entries = await Promise.all(
+      years.map(
+        async (year) =>
+          [year, cache[year] ?? (await this.fetchYear(year))] as const
+      )
     );
+
+    return Object.fromEntries(entries);
   }
 
-  async getSongs(years: string[]) {
-    const all = await this.getYears(years);
+  async getSongs(years: string[]): Promise<EnhancedTrack[]> {
+    const tracks = this.compress(await this.getYears(years));
 
-    let tracks = this.compress(all);
-
-    tracks = tracks.map((track) => {
-      const positions = Object.values(track.positions);
-      if (track.title === "Better Days") {
-        console.log({ positions });
-      }
-
-      track.position = Number(
-        (
-          positions.reduce((acc, cur) => acc + cur, 0) / positions.length
-        ).toFixed(2)
-      );
-      return track;
-    });
-
-    return this.enhanceSongs(tracks);
+    return tracks
+      .map((track) => this.enhanceTrack(track))
+      .sort((a, b) => a.averagePosition - b.averagePosition)
+      .map((track, index) => ({ ...track, position: index + 1 }));
   }
 
-  async getArtists() {
-    console.log("Fetching artists");
-    const songs = await this.getSongs(
-      getYears(1999, getCurrentYear()).map(String)
-    );
-    const artists = new Map<string, Artist>();
+  enhanceTrack(track: MultiYearTrack): EnhancedTrack {
+    const years = Object.keys(track.positions);
+    let totalPosition = 0;
+    let totalChange = 0;
 
-    for (const song of songs) {
-      if (!artists.has(song.artist)) {
-        artists.set(song.artist, {
-          artist: song.artist,
-          tracks: [],
-          image: song.image,
-        });
-      }
+    for (const year of years) {
+      const current = track.positions[year];
+      const previous = track.previousPositions[year] || 2000;
 
-      artists.get(song.artist)?.tracks.push(song);
+      totalPosition += current;
+      totalChange += Math.abs(previous - current);
     }
 
-    artists.forEach((artist) => {
-      artist.amountOfSongs = artist.tracks.length;
-    });
-
-    return Array.from(artists.values());
+    return {
+      ...track,
+      totalChange,
+      averageChange: Math.round(totalChange / years.length),
+      averagePosition: Number((totalPosition / years.length).toFixed(2)),
+    };
   }
 
-  enhanceSongs(songs: MultiYearTrack[]): EnhancedTrack[] {
-    songs.sort((a, b) => a.position - b.position);
+  decompress(songs: MultiYearTrack[]): Record<string, Track[]> {
+    const years: Record<string, Track[]> = {};
 
-    return songs.map((song, index) => {
-      // total change
-      const changes: Record<string, number> = {};
-      const years = getYears(1999, getCurrentYear());
-
-      for (const year of years) {
-        const previous = song.previousPositions[year] || 2000;
-        const current = song.positions[year] || 2000;
-        changes[year] = previous - current;
-      }
-
-      const averagePosition = song.position;
-      song.position = index + 1;
-
-      const totalChange = Object.values(changes).reduce(
-        (acc, cur) => acc + Math.abs(cur),
-        0
-      );
-
-      const averageChange = Math.round(
-        totalChange / Object.keys(song.positions).length
-      );
-
-      return {
-        ...song,
-        totalChange,
-        averageChange,
-        changes,
-        averagePosition,
-      };
-    });
-  }
-
-  decompress(years: MultiYearTrack[]): Record<string, Track[]> {
-    const result = new Map();
-
-    for (const song of years) {
+    for (const song of songs) {
       for (const year in song.positions) {
-        if (!result.has(year)) {
-          result.set(year, []);
-        }
-
-        result.get(year).push({
+        years[year] ??= [];
+        years[year].push({
           ...song,
           position: song.positions[year],
           apiPrefPosition: song.previousPositions[year],
@@ -236,23 +180,21 @@ export class Top2000Api {
       }
     }
 
-    return Object.fromEntries(result);
+    return years;
   }
 
   compress(years: Record<string, Track[]>): MultiYearTrack[] {
-    const tracks = new Map();
+    const tracks = new Map<string, MultiYearTrack>();
 
     for (const year in years) {
       for (const song of years[year]) {
-        if (!tracks.has(song.id)) {
-          tracks.set(song.id, {
-            ...song,
-            positions: {},
-            previousPositions: {},
-          });
+        let track = tracks.get(song.id);
+        if (!track) {
+          track = { ...song, positions: {}, previousPositions: {} };
+          tracks.set(song.id, track);
         }
-        tracks.get(song.id).positions[year] = song.position;
-        tracks.get(song.id).previousPositions[year] = song.apiPrefPosition;
+        track.positions[year] = song.position;
+        track.previousPositions[year] = song.apiPrefPosition;
       }
     }
 
@@ -260,20 +202,21 @@ export class Top2000Api {
   }
 
   transformResponse(response: ApiResponse): Track[] {
-    return response.positions.map((position) => {
+    return response.positions.map((apiTrack) => {
+      const { track, position } = apiTrack;
       const coverURL =
-        position.track?.coverUrl ??
+        track.coverUrl ??
         "https://www.nporadio2.nl/images/unknown_track_m.webp";
-      const id = useTrackId(position);
+
       return {
-        artist: position.track.artist,
-        title: position.track.title,
+        id: getTrackId(apiTrack),
+        artist: track.artist,
+        title: track.title,
         image: downSize(coverURL, 200, 200),
-        position: position.position.current,
-        apiPrefPosition: position.position.previous,
+        position: position.current,
+        apiPrefPosition: position.previous,
         change: 0,
         isNew: false,
-        id,
       };
     });
   }

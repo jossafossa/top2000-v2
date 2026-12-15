@@ -1,45 +1,37 @@
-import { YearsHandler, YearsProvider } from "@components/YearsContext";
+import { useState } from "react";
+import { YearsProvider, useYearsState } from "@components/YearsContext";
 import styles from "./App.module.scss";
-import { Top2000Handler, Top2000Provider } from "@components/Top2000Context";
-import { Filters } from "@components/Filters/Filters.tsx";
-import { List } from "@components/List/List.tsx";
-import {
-  SongsHandler,
-  SongsProvider,
-} from "@components/SongsContext/SongsContext.ts";
-import { ArtistsHandler, ArtistsProvider } from "@components/ArtistsContext";
+import { Filters } from "@components/Filters";
+import { List, type ListType } from "@components/List";
+import { useListParams } from "@utils/useListParams";
+import { YEARS } from "@utils/years";
+import { useGetSongsQuery } from "./store";
 
 function App() {
-  const top2000 = Top2000Handler();
-  const years = YearsHandler();
-  const songs = SongsHandler();
-  const artists = ArtistsHandler();
+  const years = useYearsState();
+  const { selectedYear } = useListParams();
+  const [listType, setListType] = useState<ListType>("years");
 
-  const { selectedYear, positions } = years;
+  // Prefetch all years, so the songs list opens without waiting
+  useGetSongsQuery(YEARS);
 
   const yearTitle = selectedYear === "all" ? "all years" : selectedYear;
 
   return (
     <YearsProvider value={years}>
-      <SongsProvider value={songs}>
-        <ArtistsProvider value={artists}>
-          <Top2000Provider value={top2000}>
-            <article className={styles.container}>
-              <header>
-                <h1>
-                  Top {positions?.length} from {yearTitle}
-                </h1>
+      <article className={styles.container}>
+        <header>
+          <h1>
+            Top {years.positions.length} from {yearTitle}
+          </h1>
 
-                <Filters />
-              </header>
+          <Filters listType={listType} onListTypeChange={setListType} />
+        </header>
 
-              <section>
-                <List />
-              </section>
-            </article>
-          </Top2000Provider>
-        </ArtistsProvider>
-      </SongsProvider>
+        <section>
+          <List type={listType} />
+        </section>
+      </article>
     </YearsProvider>
   );
 }

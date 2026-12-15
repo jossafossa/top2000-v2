@@ -3,13 +3,12 @@ import styles from "./Sorter.module.scss";
 import { Label } from "@components/Label";
 
 type SorterProps = {
-  name: string;
   label: string;
   onChange: (direction: boolean) => void;
   active: boolean;
 };
 
-export const Sorter = ({ name, label, onChange, active }: SorterProps) => {
+export const Sorter = ({ label, onChange, active }: SorterProps) => {
   const [order, setOrder] = useState(true);
 
   const change = (direction: boolean) => {
@@ -22,10 +21,9 @@ export const Sorter = ({ name, label, onChange, active }: SorterProps) => {
       <input
         className={styles.input}
         type="checkbox"
-        name={name}
         onChange={({ target }) => change(target.checked)}
       />
-      <Label active={active}>
+      <Label>
         {label}
 
         <span className={styles.icon}>{active && (order ? "▼" : "▲")}</span>

@@ -1,16 +1,19 @@
-import { useTop2000 } from "@components/Top2000Context";
 import { SongList } from "@components/SongList";
 import { YearList } from "@components/YearList";
 import { ArtistList } from "@components/ArtistList";
 
-export const List = () => {
-  const { listType } = useTop2000();
+export type ListType = "years" | "songs" | "artists";
 
+type ListProps = {
+  type: ListType;
+};
+
+export const List = ({ type }: ListProps) => {
   return (
     <>
-      {listType === "years" && <YearList height={86} />}
-      {listType === "songs" && <SongList height={86} />}
-      {listType === "artists" && <ArtistList height={86} />}
+      {type === "years" && <YearList />}
+      {type === "songs" && <SongList />}
+      {type === "artists" && <ArtistList />}
     </>
   );
 };

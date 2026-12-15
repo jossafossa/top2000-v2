@@ -1,32 +1,43 @@
-import { ListType, useTop2000 } from "@components/Top2000Context";
 import { Sorter } from "@components/Sorter";
 import styles from "./Filters.module.scss";
-import { EnhancedTrack, Track } from "@assets/Top2000Api";
+import { EnhancedTrack } from "@assets/Top2000Api";
 import { Select } from "@components/Select";
 import { Input } from "@components/Input";
 import classNames from "classnames";
 import { useState } from "react";
+import type { ListType } from "@components/List";
 import { useYears } from "@components/YearsContext";
-import { useSongs } from "@components/SongsContext";
+import type { Stats as StatsT } from "@utils/getStats";
+import { useListParams } from "@utils/useListParams";
+import { useSongs } from "@utils/useSongs";
+import { YEARS } from "@utils/years";
 
-export const Filters = () => {
-  const {
-    setSortType,
-    sortType,
-    setSortDirection,
-    searchQuery,
-    setSearchQuery,
-    setListType,
-    listType,
-  } = useTop2000();
+type SortOption = { type: keyof EnhancedTrack; label: string };
 
+const SHARED_SORT_OPTIONS: SortOption[] = [
+  { type: "position", label: "position" },
+  { type: "title", label: "title" },
+  { type: "artist", label: "artist" },
+];
+
+const SORT_OPTIONS: Record<ListType, SortOption[]> = {
+  years: [...SHARED_SORT_OPTIONS, { type: "change", label: "change" }],
+  songs: [
+    ...SHARED_SORT_OPTIONS,
+    { type: "totalChange", label: "Total change" },
+    { type: "averageChange", label: "Average change" },
+  ],
+  artists: [...SHARED_SORT_OPTIONS, { type: "change", label: "change" }],
+};
+
+type FiltersProps = {
+  listType: ListType;
+  onListTypeChange: (listType: ListType) => void;
+};
+
+export const Filters = ({ listType, onListTypeChange }: FiltersProps) => {
+  const { sortType, setSort, searchQuery, setSearchQuery } = useListParams();
   const { positions } = useYears();
-
-  const setSort = (type: keyof Track, direction: boolean) => {
-    setSortType(type);
-    setSortDirection(direction);
-  };
-
   const [active, setActive] = useState(true);
 
   return (
@@ -46,7 +57,9 @@ export const Filters = () => {
           <label className={styles.label}>
             List type
             <Select
-              onChange={({ target }) => setListType(target.value as ListType)}
+              onChange={({ target }) =>
+                onListTypeChange(target.value as ListType)
+              }
               value={listType}
             >
               <option value="years">Years</option>
@@ -73,64 +86,41 @@ export const Filters = () => {
               defaultValue={searchQuery}
               placeholder="Search"
             />
-            {searchQuery && positions && `${positions.length} results`}
+            {searchQuery && `${positions.length} results`}
           </label>
         </div>
       </div>
       <hr className={styles.line} />
       <div className={styles.list}>
         <span>Sort by</span>
-        <Sorter
-          name="filter"
-          label="position"
-          active={sortType === "position"}
-          onChange={(direction) => setSort("position", direction)}
-        />
-        <Sorter
-          name="filter"
-          label="title"
-          active={sortType === "title"}
-          onChange={(direction) => setSort("title", direction)}
-        />
-        <Sorter
-          name="filter"
-          label="artist"
-          active={sortType === "artist"}
-          onChange={(direction) => setSort("artist", direction)}
-        />
-        {listType === "songs" && <SongsSorters />}
-        {listType === "years" && <YearsSorters />}
-        {listType === "artists" && <ArtistsSorters />}
+        {SORT_OPTIONS[listType].map(({ type, label }) => (
+          <Sorter
+            key={type}
+            label={label}
+            active={sortType === type}
+            onChange={(direction) => setSort(type, direction)}
+          />
+        ))}
       </div>
     </>
   );
 };
 
-const YearStats = () => {
-  const { stats } = useYears();
-
-  return Object.entries(stats).map(([key, value]) => (
+const Stats = ({ stats }: { stats: StatsT }) =>
+  Object.entries(stats).map(([key, value]) => (
     <tr key={key}>
       <td>{key}</td>
       <td>{value}</td>
     </tr>
   ));
-};
 
-const SongsStats = () => {
-  const { stats } = useSongs();
+const YearStats = () => <Stats stats={useYears().stats} />;
 
-  return Object.entries(stats).map(([key, value]) => (
-    <tr key={key}>
-      <td>{key}</td>
-      <td>{value}</td>
-    </tr>
-  ));
-};
+const SongsStats = () => <Stats stats={useSongs().stats} />;
 
 const YearFilters = () => {
-  const { years, selectedYear, setCompareYear, compareYear, setSelectedYear } =
-    useYears();
+  const { selectedYear, setSelectedYear, compareYear, setCompareYear } =
+    useListParams();
 
   return (
     <>
@@ -140,8 +130,8 @@ const YearFilters = () => {
           onChange={({ target }) => setSelectedYear(target.value)}
           value={selectedYear}
         >
-          {years.map((year) => (
-            <option key={year} value={String(year)}>
+          {YEARS.map((year) => (
+            <option key={year} value={year}>
               {year}
             </option>
           ))}
@@ -155,15 +145,12 @@ const YearFilters = () => {
           onChange={({ target }) => setCompareYear(target.value)}
           value={compareYear}
         >
-          {selectedYear && <option defaultValue="previous">previous</option>}
-          {years.map(
-            (year) =>
-              year !== selectedYear && (
-                <option key={year} defaultValue={year}>
-                  {year}
-                </option>
-              )
-          )}
+          <option value="previous">previous</option>
+          {YEARS.filter((year) => year !== selectedYear).map((year) => (
+            <option key={year} value={year}>
+              {year}
+            </option>
+          ))}
         </Select>
       </label>
     </>
@@ -175,69 +162,5 @@ const SongsFilters = () => {
     <div>
       <h2>Songs filters</h2>
     </div>
-  );
-};
-
-const SongsSorters = () => {
-  const { sortType, setSortType, setSortDirection } = useTop2000();
-
-  const setSort = (type: keyof EnhancedTrack, direction: boolean) => {
-    setSortType(type);
-    setSortDirection(direction);
-  };
-
-  return (
-    <>
-      <Sorter
-        name="filter"
-        label="Total change"
-        active={sortType === "totalChange"}
-        onChange={(direction) => setSort("totalChange", direction)}
-      />
-      <Sorter
-        name="filter"
-        label="Average change"
-        active={sortType === "averageChange"}
-        onChange={(direction) => setSort("averageChange", direction)}
-      />
-    </>
-  );
-};
-
-const YearsSorters = () => {
-  const { sortType, setSortType, setSortDirection } = useTop2000();
-
-  const setSort = (type: keyof Track, direction: boolean) => {
-    setSortType(type);
-    setSortDirection(direction);
-  };
-
-  return (
-    <Sorter
-      name="filter"
-      label="change"
-      active={sortType === "change"}
-      onChange={(direction) => setSort("change", direction)}
-    />
-  );
-};
-
-const ArtistsSorters = () => {
-  const { sortType, setSortType, setSortDirection } = useTop2000();
-
-  const setSort = (type: keyof Track, direction: boolean) => {
-    setSortType(type);
-    setSortDirection(direction);
-  };
-
-  return (
-    <>
-      <Sorter
-        name="amountOfSongs"
-        label="change"
-        active={sortType === "change"}
-        onChange={(direction) => setSort("change", direction)}
-      />
-    </>
   );
 };
