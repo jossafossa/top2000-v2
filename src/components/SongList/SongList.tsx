@@ -22,7 +22,7 @@ export const SongList = () => {
         isLoading={isLoading}
         renderItem={(song, index) => (
           <Song
-            key={`${song.id}-${index}`}
+            key={`${song.title}-${index}`}
             song={song}
             sortType={sortType}
             onSelect={openSong}

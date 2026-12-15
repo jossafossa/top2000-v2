@@ -1,25 +1,20 @@
 import type { RankedTrack, Track } from "@assets/Top2000Api";
 
+/** A song that is new in a list comes from just below it */
+const BELOW_LIST = 2001;
+
 export const getRelativePositions = (
   tracks: Track[],
-  compareTracks: Track[] | undefined
-): RankedTrack[] => {
-  if (!compareTracks) return tracks.map((track) => ({ ...track, isNew: false }));
+  getComparePosition: ((track: Track) => number | undefined) | undefined
+): RankedTrack[] =>
+  tracks.map((track) => {
+    if (!getComparePosition) return { ...track, isNew: false };
 
-  // Ids can collide: the first track with an id wins
-  const comparePositions = new Map<string, number>();
-  for (const { id, position } of compareTracks) {
-    if (!comparePositions.has(id)) comparePositions.set(id, position);
-  }
-
-  return tracks.map((track) => {
-    const comparePosition = comparePositions.get(track.id);
+    const comparePosition = getComparePosition(track);
 
     return {
       ...track,
-      // A new track comes from just below the list
-      change: (comparePosition ?? compareTracks.length + 1) - track.position,
+      change: (comparePosition ?? BELOW_LIST) - track.position,
       isNew: comparePosition === undefined,
     };
   });
-};

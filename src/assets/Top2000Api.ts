@@ -1,12 +1,14 @@
-import { getTrackId } from "@utils/getTrackId";
+import { downSize, UNKNOWN_IMAGE } from "@utils/coverImage";
+import { linkSongs } from "@utils/linkSongs";
 import { isOutdated, readYear, writeYear } from "@utils/yearCache";
 
+/** A song in the list of one year */
 export type Track = {
-  id: string;
   artist: string;
   title: string;
   image: string;
   position: number;
+  /** Position in the list of the year before, 0 when it was not in there */
   apiPrefPosition: number;
 };
 
@@ -16,12 +18,14 @@ export type RankedTrack = Track & {
   isNew: boolean;
 };
 
-export type MultiYearTrack = Track & {
+/** A song with its position in every year it was in the list */
+export type LinkedSong = Pick<Track, "artist" | "title" | "image"> & {
   positions: Record<string, number>;
-  previousPositions: Record<string, number>;
 };
 
-export type EnhancedTrack = MultiYearTrack & {
+export type EnhancedTrack = LinkedSong & {
+  /** Rank by average position */
+  position: number;
   totalChange: number;
   averageChange: number;
   averagePosition: number;
@@ -29,7 +33,7 @@ export type EnhancedTrack = MultiYearTrack & {
 
 export type Artist = {
   artist: string;
-  tracks: Track[];
+  tracks: EnhancedTrack[];
   amountOfSongs: number;
   image: string;
 };
@@ -68,18 +72,6 @@ type ApiResponse = {
 };
 
 const BASE_URL = "https://www.nporadio2.nl/api/charts/";
-
-const downSize = (inputUrl: string) => {
-  const url = new URL(inputUrl);
-  url.searchParams.set("width", "200");
-  url.searchParams.set("height", "200");
-
-  return url.toString();
-};
-
-const UNKNOWN_IMAGE = downSize(
-  "https://www.nporadio2.nl/images/unknown_track_m.webp"
-);
 
 export class Top2000Api {
   private pendingYears = new Map<string, Promise<Track[]>>();
@@ -128,71 +120,39 @@ export class Top2000Api {
     const tracksPerYear = await Promise.all(
       years.map(async (year) => [year, await this.getYear(year)] as const)
     );
-    const tracks = this.mergeYears(Object.fromEntries(tracksPerYear));
-
-    return tracks
-      .map((track) => this.enhanceTrack(track))
+    
+    return linkSongs(Object.fromEntries(tracksPerYear))
+      .map((song) => ({ ...song, ...this.getStats(song) }))
       .sort((a, b) => a.averagePosition - b.averagePosition)
-      .map((track, index) => ({ ...track, position: index + 1 }));
+      .map((song, index) => ({ ...song, position: index + 1 }));
   }
 
-  enhanceTrack(track: MultiYearTrack): EnhancedTrack {
-    const years = Object.keys(track.positions);
+  getStats({ positions }: LinkedSong) {
+    const years = Object.keys(positions);
     let totalPosition = 0;
     let totalChange = 0;
 
     for (const year of years) {
-      const current = track.positions[year];
-      const previous = track.previousPositions[year] || 2000;
+      const previous = positions[Number(year) - 1] ?? 2000;
 
-      totalPosition += current;
-      totalChange += Math.abs(previous - current);
+      totalPosition += positions[year];
+      totalChange += Math.abs(previous - positions[year]);
     }
 
     return {
-      ...track,
       totalChange,
       averageChange: Math.round(totalChange / years.length),
       averagePosition: Number((totalPosition / years.length).toFixed(2)),
     };
   }
 
-  /** One entry per song, with the info from the newest year it was in */
-  mergeYears(years: Record<string, Track[]>): MultiYearTrack[] {
-    const songs = new Map<string, MultiYearTrack>();
-
-    // Numeric keys are always in ascending order, so the newest year comes last
-    for (const year in years) {
-      for (const track of years[year]) {
-        const song = songs.get(track.id);
-        const hasCover = track.image !== UNKNOWN_IMAGE;
-
-        songs.set(track.id, {
-          ...track,
-          image: song && !hasCover ? song.image : track.image,
-          positions: { ...song?.positions, [year]: track.position },
-          previousPositions: {
-            ...song?.previousPositions,
-            [year]: track.apiPrefPosition,
-          },
-        });
-      }
-    }
-
-    return Array.from(songs.values());
-  }
-
   transformResponse(response: ApiResponse): Track[] {
-    return response.positions.map((apiTrack) => {
-      const { track, position } = apiTrack;
-      return {
-        id: getTrackId(apiTrack),
-        artist: track.artist,
-        title: track.title,
-        image: track.coverUrl ? downSize(track.coverUrl) : UNKNOWN_IMAGE,
-        position: position.current,
-        apiPrefPosition: position.previous,
-      };
-    });
+    return response.positions.map(({ track, position }) => ({
+      artist: track.artist,
+      title: track.title,
+      image: track.coverUrl ? downSize(track.coverUrl) : UNKNOWN_IMAGE,
+      position: position.current,
+      apiPrefPosition: position.previous,
+    }));
   }
 }

@@ -7,7 +7,7 @@ import type { SortKey } from "@utils/sortBy";
 type SongProps = {
   song: EnhancedTrack;
   sortType: SortKey;
-  onSelect: (id: string) => void;
+  onSelect: (year: string, position: number) => void;
 };
 
 const getSortedValue = (song: EnhancedTrack, sortType: SortKey) => {
@@ -21,7 +21,8 @@ export const Song = memo(function Song({
   sortType,
   onSelect,
 }: SongProps) {
-  const { id, title, artist, image, position } = song;
+  const { title, artist, image, position, positions } = song;
+  const latestYear = Object.keys(positions).pop()!;
   const value = getSortedValue(song, sortType);
 
   return (
@@ -30,7 +31,7 @@ export const Song = memo(function Song({
       title={title}
       subtitle={artist}
       position={position}
-      onClick={() => onSelect(id)}
+      onClick={() => onSelect(latestYear, positions[latestYear])}
     >
       <footer>{value !== undefined && <Label>{value}</Label>}</footer>
     </TrackRow>

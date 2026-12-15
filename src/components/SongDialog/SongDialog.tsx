@@ -8,14 +8,17 @@ import { useGetSongsQuery } from "../../store";
 import styles from "./SongDialog.module.scss";
 
 export const SongDialog = () => {
-  const { songId, closeSong } = useListParams();
+  const { openedSong, closeSong } = useListParams();
 
   // Also runs while closed: it prefetches all years, so songs open without waiting
   const { data: songs, isFetching } = useGetSongsQuery(YEARS);
 
-  if (!songId) return null;
+  if (!openedSong) return null;
 
-  const song = songs?.find(({ id }) => id === songId);
+  const [year, position] = openedSong.split("-");
+  const song = songs?.find(
+    ({ positions }) => positions[year] === Number(position)
+  );
 
   return (
     <Dialog label={song?.title ?? "Song"} onClose={closeSong}>

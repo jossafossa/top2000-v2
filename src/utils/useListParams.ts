@@ -50,6 +50,7 @@ export const useListParams = () => {
     selectedYear,
     setSelectedYear: (year: string) => updateList({ year }),
     compareYear,
+    isComparedToYearBefore: compareYear === getYearBefore(selectedYear),
     // Only remember another year than the default, so it follows the selected year
     setCompareYear: (year: string) =>
       updateList({
@@ -62,8 +63,13 @@ export const useListParams = () => {
     searchQuery: params.s,
     setSearchQuery: (s: string) =>
       updateList({ s: s || undefined }, "replaceIn"),
-    songId: params.song,
-    openSong: useCallback((song: string) => setParams({ song }), [setParams]),
+    /** A song is found by its position in a year, like 2026-5 */
+    openedSong: params.song,
+    openSong: useCallback(
+      (year: string, position: number) =>
+        setParams({ song: `${year}-${position}` }),
+      [setParams]
+    ),
     closeSong: () => setParams({ song: undefined }, "replaceIn"),
   };
 };

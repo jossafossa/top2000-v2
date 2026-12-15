@@ -6,7 +6,8 @@ import { getChangeStyle } from "@utils/getChangeStyle";
 
 type PositionProps = {
   track: RankedTrack;
-  onSelect: (id: string) => void;
+  year: string;
+  onSelect: (year: string, position: number) => void;
 };
 
 const getChangeLabel = (change: number) => {
@@ -16,9 +17,10 @@ const getChangeLabel = (change: number) => {
 
 export const Position = memo(function Position({
   track,
+  year,
   onSelect,
 }: PositionProps) {
-  const { id, title, artist, image, change, isNew, position } = track;
+  const { title, artist, image, change, isNew, position } = track;
 
   return (
     <TrackRow
@@ -26,7 +28,7 @@ export const Position = memo(function Position({
       title={title}
       subtitle={artist}
       position={position}
-      onClick={() => onSelect(id)}
+      onClick={() => onSelect(year, position)}
     >
       <footer>
         {isNew && <Label>new</Label>}

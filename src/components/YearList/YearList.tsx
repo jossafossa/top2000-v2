@@ -27,8 +27,9 @@ export const YearList = () => {
         isLoading={isLoading}
         renderItem={(position, index) => (
           <Position
-            key={`${position.id}-${index}`}
+            key={`${position.title}-${index}`}
             track={position}
+            year={selectedYear}
             onSelect={openSong}
           />
         )}
