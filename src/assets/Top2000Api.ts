@@ -1,5 +1,6 @@
 import { downSize, UNKNOWN_IMAGE } from "@utils/coverImage";
 import { linkSongs } from "@utils/linkSongs";
+import { unifyArtists } from "@utils/unifyArtists";
 import { isOutdated, readYear, writeYear } from "@utils/yearCache";
 
 /** A song in the list of one year */
@@ -29,12 +30,15 @@ export type EnhancedTrack = LinkedSong & {
   totalChange: number;
   averageChange: number;
   averagePosition: number;
+  bestPosition: number;
+  bestYear: string;
 };
 
 export type Artist = {
   artist: string;
-  tracks: EnhancedTrack[];
+  songs: EnhancedTrack[];
   amountOfSongs: number;
+  /** Cover of the highest song */
   image: string;
 };
 
@@ -121,10 +125,12 @@ export class Top2000Api {
       years.map(async (year) => [year, await this.getYear(year)] as const)
     );
     
-    return linkSongs(Object.fromEntries(tracksPerYear))
+    const songs = linkSongs(Object.fromEntries(tracksPerYear))
       .map((song) => ({ ...song, ...this.getStats(song) }))
       .sort((a, b) => a.averagePosition - b.averagePosition)
       .map((song, index) => ({ ...song, position: index + 1 }));
+
+    return unifyArtists(songs);
   }
 
   getStats({ positions }: LinkedSong) {
@@ -139,7 +145,13 @@ export class Top2000Api {
       totalChange += Math.abs(previous - positions[year]);
     }
 
+    const bestYear = years.reduce((best, year) =>
+      positions[year] < positions[best] ? year : best
+    );
+
     return {
+      bestYear,
+      bestPosition: positions[bestYear],
       totalChange,
       averageChange: Math.round(totalChange / years.length),
       averagePosition: Number((totalPosition / years.length).toFixed(2)),

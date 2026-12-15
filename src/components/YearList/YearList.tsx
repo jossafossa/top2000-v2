@@ -2,12 +2,13 @@ import { Position } from "@components/Position";
 import { LazyScroller } from "@components/LazyScroller";
 import { ListHeader } from "@components/ListHeader";
 import { ROW_HEIGHT } from "@components/TrackRow";
+import { formatAmount } from "@utils/formatAmount";
 import { useListParams } from "@utils/useListParams";
 import { useYears } from "@utils/useYears";
 
 export const YearList = () => {
   const { positions, isLoading } = useYears();
-  const { selectedYear, compareYear, openSong } = useListParams();
+  const { selectedYear, compareYear, openSong, openArtist } = useListParams();
   const amountOfNew = positions.filter(({ isNew }) => isNew).length;
 
   return (
@@ -16,7 +17,7 @@ export const YearList = () => {
         title={`Top 2000 from ${selectedYear}`}
         summary={
           !isLoading &&
-          `${positions.length} songs${
+          `${formatAmount(positions.length, "song")}${
             compareYear ? `, ${amountOfNew} not in ${compareYear}` : ""
           }`
         }
@@ -31,6 +32,7 @@ export const YearList = () => {
             track={position}
             year={selectedYear}
             onSelect={openSong}
+            onSelectArtist={openArtist}
           />
         )}
       />

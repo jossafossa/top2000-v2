@@ -11,7 +11,6 @@ pnpm run dev
 
 - play preview
 - currently playing
-- group by artist
 - add link to jossafossa.nl
 - add link to github.com
 - settings

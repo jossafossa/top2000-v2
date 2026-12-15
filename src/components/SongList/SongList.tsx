@@ -2,19 +2,20 @@ import { LazyScroller } from "@components/LazyScroller";
 import { ListHeader } from "@components/ListHeader";
 import { Song } from "@components/Song";
 import { ROW_HEIGHT } from "@components/TrackRow";
+import { formatAmount } from "@utils/formatAmount";
 import { useListParams } from "@utils/useListParams";
 import { useSongs } from "@utils/useSongs";
 import { YEARS } from "@utils/years";
 
 export const SongList = () => {
   const { songs, isLoading } = useSongs();
-  const { sortType, openSong } = useListParams();
+  const { sortType, openSong, openArtist } = useListParams();
 
   return (
     <>
       <ListHeader
         title={`All songs since ${YEARS[YEARS.length - 1]}`}
-        summary={!isLoading && `${songs.length} songs, ranked by average position`}
+        summary={!isLoading && `${formatAmount(songs.length, "song")}, ranked by average position`}
       />
       <LazyScroller
         height={ROW_HEIGHT}
@@ -26,6 +27,7 @@ export const SongList = () => {
             song={song}
             sortType={sortType}
             onSelect={openSong}
+            onSelectArtist={openArtist}
           />
         )}
       />

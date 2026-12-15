@@ -1,0 +1,92 @@
+@use "@css/mixins" as *;
+
+.field {
+  @include field;
+
+  @include breakpoint(md) {
+    position: relative;
+  }
+}
+
+.button {
+  @include control;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin: -3px 2px 0 8px;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+}
+
+// As wide as the filter bar on small screens
+.panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--foreground);
+  border-radius: 0.5rem;
+  background-color: var(--background);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  outline: none;
+
+  @include breakpoint(md) {
+    left: auto;
+    width: 320px;
+  }
+}
+
+.options {
+  max-height: min(50vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  > li {
+    // There can be 2000 artists: skip the ones that are not on screen
+    content-visibility: auto;
+    contain-intrinsic-height: 40px;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 40px;
+    padding-inline: 4px 8px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--foreground);
+    }
+  }
+
+  input {
+    flex: none;
+  }
+
+  span {
+    flex: 1;
+    line-height: 1.2;
+  }
+
+  small {
+    font-size: 80%;
+    opacity: 0.7;
+  }
+}

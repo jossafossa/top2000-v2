@@ -1,18 +1,23 @@
+import { createSelector } from "@reduxjs/toolkit";
 import type { Artist, EnhancedTrack } from "@assets/Top2000Api";
 
-export const groupByArtist = (songs: EnhancedTrack[]): Artist[] => {
-  const artists = new Map<string, EnhancedTrack[]>();
+/** Remembers the result, so the list and the page of an artist share it */
+export const groupByArtist = createSelector(
+  [(songs: EnhancedTrack[]) => songs],
+  (songs): Artist[] => {
+    const artists = new Map<string, EnhancedTrack[]>();
 
-  for (const song of songs) {
-    const tracks = artists.get(song.artist);
-    if (tracks) tracks.push(song);
-    else artists.set(song.artist, [song]);
+    for (const song of songs) {
+      const artistSongs = artists.get(song.artist);
+      if (artistSongs) artistSongs.push(song);
+      else artists.set(song.artist, [song]);
+    }
+
+    return Array.from(artists, ([artist, artistSongs]) => ({
+      artist,
+      songs: artistSongs,
+      amountOfSongs: artistSongs.length,
+      image: artistSongs[0].image,
+    }));
   }
-
-  return Array.from(artists, ([artist, tracks]) => ({
-    artist,
-    tracks,
-    amountOfSongs: tracks.length,
-    image: tracks[0].image,
-  }));
-};
+);

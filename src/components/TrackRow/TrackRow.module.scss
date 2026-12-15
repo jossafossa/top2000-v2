@@ -87,6 +87,9 @@
       color: inherit;
       text-align: left;
       cursor: pointer;
+    }
+
+    & h2 button {
       outline: none;
 
       // Makes the whole row clickable
@@ -109,6 +112,16 @@
     & h3 {
       font-size: 80%;
       opacity: 0.7;
+    }
+
+    // Above the click area of the row
+    & h3 button {
+      position: relative;
+      z-index: 1;
+
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 

@@ -4,10 +4,17 @@ export type SortKey =
   | "artist"
   | "change"
   | "totalChange"
-  | "averageChange";
+  | "averageChange"
+  | "bestPosition"
+  | "amountOfSongs";
 
-/** Sorted the other way around, so the biggest change comes first */
-const BIGGEST_FIRST: SortKey[] = ["change", "totalChange", "averageChange"];
+/** Sorted the other way around, so the biggest comes first */
+const BIGGEST_FIRST: SortKey[] = [
+  "change",
+  "totalChange",
+  "averageChange",
+  "amountOfSongs",
+];
 
 export function sortBy<T extends { [key in SortKey]?: string | number }>(
   items: T[],

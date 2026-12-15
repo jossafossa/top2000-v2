@@ -1,11 +1,15 @@
 import styles from "./Filters.module.scss";
+import { ActiveFilters } from "@components/ActiveFilters";
+import { ArtistSelect } from "@components/ArtistSelect";
+import { SearchInput } from "@components/SearchInput";
 import { Select } from "@components/Select";
-import { Input } from "@components/Input";
 import type { SortKey } from "@utils/sortBy";
-import { useListParams, type ListType } from "@utils/useListParams";
+import { useListParams, type Page } from "@utils/useListParams";
+import { useYearTracks } from "@utils/useYears";
 import { YEARS } from "@utils/years";
+import { useGetSongsQuery } from "../../store";
 
-const SORT_OPTIONS: Record<ListType, Partial<Record<SortKey, string>>> = {
+const SORT_OPTIONS: Record<Page, Partial<Record<SortKey, string>>> = {
   years: {
     position: "Position",
     title: "Title",
@@ -19,58 +23,69 @@ const SORT_OPTIONS: Record<ListType, Partial<Record<SortKey, string>>> = {
     totalChange: "Total change",
     averageChange: "Average change",
   },
-  artists: { artist: "Artist" },
+  artists: {
+    amountOfSongs: "Number of songs",
+    artist: "Name",
+  },
+  artist: {
+    bestPosition: "Best position",
+    position: "Average position",
+    title: "Title",
+  },
+};
+
+const SEARCH_LABELS: Record<Page, string> = {
+  years: "Search title or artist",
+  songs: "Search title or artist",
+  artists: "Search artist",
+  artist: "Search title",
 };
 
 export const Filters = () => {
-  const {
-    listType,
-    sortType,
-    sortDirection,
-    setSort,
-    searchQuery,
-    setSearchQuery,
-  } = useListParams();
+  const { page } = useListParams();
 
   return (
-    <div className={styles.filters}>
-      <Input
-        className={styles.search}
-        type="search"
-        onChange={({ target }) => setSearchQuery(target.value)}
-        // Not controlled: the URL updates too late to keep up with fast typing
-        defaultValue={searchQuery}
-        placeholder="Search title or artist"
-        aria-label="Search title or artist"
-      />
-
-      {listType === "years" && <YearFilters />}
-
-      <div className={styles.sort}>
-        <label className={styles.field}>
-          <span>Sort by</span>
-          <Select
-            onChange={({ target }) => setSort(target.value as SortKey, true)}
-            value={sortType}
-          >
-            {Object.entries(SORT_OPTIONS[listType]).map(([type, label]) => (
-              <option key={type} value={type}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </label>
-        <button
-          type="button"
-          className={styles.direction}
-          onClick={() => setSort(sortType, !sortDirection)}
-          aria-label="Reverse the order"
-          aria-pressed={!sortDirection}
-          title="Reverse the order"
-        >
-          {sortDirection ? "▼" : "▲"}
-        </button>
+    <>
+      <div className={styles.filters}>
+        <SearchInput className={styles.search} label={SEARCH_LABELS[page]} />
+        <Sort />
+        {page === "years" && <YearFilters />}
+        {page === "songs" && <SongFilters />}
       </div>
+
+      <ActiveFilters hasArtists={page === "years" || page === "songs"} />
+    </>
+  );
+};
+
+const Sort = () => {
+  const { page, sortType, sortDirection, setSort } = useListParams();
+
+  return (
+    <div className={styles.sort}>
+      <label className={styles.field}>
+        <span>Sort by</span>
+        <Select
+          onChange={({ target }) => setSort(target.value as SortKey, true)}
+          value={sortType}
+        >
+          {Object.entries(SORT_OPTIONS[page]).map(([type, label]) => (
+            <option key={type} value={type}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </label>
+      <button
+        type="button"
+        className={styles.direction}
+        onClick={() => setSort(sortType, !sortDirection)}
+        aria-label="Reverse the order"
+        aria-pressed={!sortDirection}
+        title="Reverse the order"
+      >
+        {sortDirection ? "▼" : "▲"}
+      </button>
     </div>
   );
 };
@@ -78,6 +93,7 @@ export const Filters = () => {
 const YearFilters = () => {
   const { selectedYear, setSelectedYear, compareYear, setCompareYear } =
     useListParams();
+  const { tracks } = useYearTracks();
 
   return (
     <>
@@ -105,6 +121,14 @@ const YearFilters = () => {
           ))}
         </Select>
       </label>
+
+      <ArtistSelect songs={tracks} />
     </>
   );
+};
+
+const SongFilters = () => {
+  const { data: songs = [] } = useGetSongsQuery(YEARS);
+
+  return <ArtistSelect songs={songs} />;
 };

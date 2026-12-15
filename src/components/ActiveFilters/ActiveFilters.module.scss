@@ -1,0 +1,41 @@
+// One line that scrolls sideways, so it never takes more of the screen
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 4px;
+  margin: -4px;
+  scrollbar-width: none;
+
+  > li {
+    flex: none;
+  }
+}
+
+.filter,
+.clear {
+  height: 28px;
+  border: none;
+  font-size: 0.875rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+.filter {
+  padding-inline: 12px;
+  border-radius: 14px;
+  background-color: var(--primary);
+  color: var(--black);
+  font-weight: 700;
+
+  > span {
+    margin-left: 4px;
+    font-size: 70%;
+  }
+}
+
+.clear {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

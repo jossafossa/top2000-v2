@@ -1,6 +1,6 @@
 import { stripDiacritics } from "./stripDiacritics";
 
-const simplify = (text: string) =>
+export const simplify = (text: string) =>
   stripDiacritics(text.toLowerCase())
     .replaceAll("ø", "o") // not a diacritic, so it survives the step above
     .replaceAll(/\s/g, "");

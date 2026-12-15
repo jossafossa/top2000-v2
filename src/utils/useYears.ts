@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import type { EnhancedTrack, Track } from "@assets/Top2000Api";
+import type { Track } from "@assets/Top2000Api";
 import { useGetSongsQuery, useGetYearQuery } from "../store";
 import { getRelativePositions } from "./getRelativePositions";
+import { filterByArtist } from "./filterByArtist";
 import { searchBy } from "./searchBy";
 import { sortBy } from "./sortBy";
 import { useListParams } from "./useListParams";
@@ -9,43 +10,55 @@ import { YEARS } from "./years";
 
 const NO_TRACKS: Track[] = [];
 
-/** Finds the position of a track in another year through the linked songs */
-const createComparison = (
-  songs: EnhancedTrack[],
-  year: string,
-  compareYear: string
-) => {
-  const comparePositions = new Map(
-    songs.map(({ positions }) => [positions[year], positions[compareYear]])
+/** The whole list of the selected year, without filters */
+export const useYearTracks = () => {
+  const { selectedYear } = useListParams();
+  const { data = NO_TRACKS, isFetching } = useGetYearQuery(selectedYear);
+  const { data: songs, isFetching: isFetchingSongs } = useGetSongsQuery(YEARS);
+
+  // The song behind every position of this year
+  const songsByPosition = useMemo(
+    () => songs && new Map(songs.map((song) => [song.positions[selectedYear], song])),
+    [songs, selectedYear]
   );
 
-  return ({ position }: Track): number | undefined =>
-    comparePositions.get(position);
+  // A list can spell an artist differently than other years do
+  const tracks = useMemo(
+    () =>
+      data.map((track) => ({
+        ...track,
+        artist: songsByPosition?.get(track.position)?.artist ?? track.artist,
+      })),
+    [data, songsByPosition]
+  );
+
+  return { tracks, songsByPosition, isFetching, isFetchingSongs };
 };
 
 export const useYears = () => {
   const {
-    selectedYear,
     compareYear,
     isComparedToYearBefore,
     sortType,
     sortDirection,
     searchQuery,
+    selectedArtists,
   } = useListParams();
-
-  const { data: tracks = NO_TRACKS, isFetching } =
-    useGetYearQuery(selectedYear);
-  const { data: songs, isFetching: isFetchingSongs } = useGetSongsQuery(YEARS);
+  const { tracks, songsByPosition, isFetching, isFetchingSongs } =
+    useYearTracks();
 
   const getComparePosition = useMemo(() => {
     if (!compareYear) return undefined;
-    if (songs) return createComparison(songs, selectedYear, compareYear);
+    if (songsByPosition) {
+      return ({ position }: Track) =>
+        songsByPosition.get(position)?.positions[compareYear];
+    }
 
     // Every list has the positions of the year before, so don't wait for the songs
     return isComparedToYearBefore
       ? ({ apiPrefPosition }: Track) => apiPrefPosition || undefined
       : undefined;
-  }, [songs, selectedYear, compareYear, isComparedToYearBefore]);
+  }, [songsByPosition, compareYear, isComparedToYearBefore]);
 
   const sorted = useMemo(
     () =>
@@ -57,8 +70,12 @@ export const useYears = () => {
     [tracks, getComparePosition, sortType, sortDirection]
   );
   const positions = useMemo(
-    () => searchBy(sorted, searchQuery, ["title", "artist"]),
-    [sorted, searchQuery]
+    () =>
+      searchBy(filterByArtist(sorted, selectedArtists), searchQuery, [
+        "title",
+        "artist",
+      ]),
+    [sorted, searchQuery, selectedArtists]
   );
 
   return {

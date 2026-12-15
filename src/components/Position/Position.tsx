@@ -8,6 +8,7 @@ type PositionProps = {
   track: RankedTrack;
   year: string;
   onSelect: (year: string, position: number) => void;
+  onSelectArtist: (artist: string) => void;
 };
 
 const getChangeLabel = (change: number) => {
@@ -19,6 +20,7 @@ export const Position = memo(function Position({
   track,
   year,
   onSelect,
+  onSelectArtist,
 }: PositionProps) {
   const { title, artist, image, change, isNew, position } = track;
 
@@ -28,6 +30,7 @@ export const Position = memo(function Position({
       title={title}
       subtitle={artist}
       position={position}
+      onSubtitleClick={() => onSelectArtist(artist)}
       onClick={() => onSelect(year, position)}
     >
       <footer>

@@ -1,49 +1,46 @@
 @use "@css/mixins" as *;
 
-// One compact block on small screens, a column in the sidebar on large ones
+// Two rows on small screens, one on large ones
 .filters {
-  display: flex;
-  flex-wrap: wrap;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: end;
   gap: 0.5rem;
 
-  @include breakpoint(lg) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
+  > * {
+    grid-column: span 2;
+  }
+
+  > .search,
+  > .sort {
+    grid-column: span 3;
+  }
+
+  @include breakpoint(md) {
+    display: flex;
+    gap: 0.75rem;
   }
 }
 
 .search {
-  flex: 1 0 100%;
+  flex: 2;
 
-  @include breakpoint(lg) {
-    flex: none;
+  > input {
+    width: 100%;
   }
 }
 
 .field {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-
-  > span {
-    font-size: 80%;
-    opacity: 0.7;
-    white-space: nowrap;
-  }
+  @include field;
 }
 
 .sort {
-  flex: 1.5;
+  flex: 1;
   display: flex;
   align-items: end;
   gap: 0.25rem;
-
-  select {
-    width: 100%;
-  }
+  min-width: 0;
 }
 
 .direction {

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { EnhancedTrack } from "@assets/Top2000Api";
 import { PositionChart } from "@components/PositionChart";
 import { Spinner } from "@components/Spinner";
@@ -9,6 +10,9 @@ import styles from "./SongDialog.module.scss";
 
 export const SongDialog = () => {
   const { openedSong, closeSong } = useListParams();
+  const navigate = useNavigate();
+  // Not when the app was opened on a link to this song
+  const canGoBack = useLocation().key !== "default";
 
   // Also runs while closed: it prefetches all years, so songs open without waiting
   const { data: songs, isFetching } = useGetSongsQuery(YEARS);
@@ -21,7 +25,10 @@ export const SongDialog = () => {
   );
 
   return (
-    <Dialog label={song?.title ?? "Song"} onClose={closeSong}>
+    <Dialog
+      label={song?.title ?? "Song"}
+      onClose={() => (canGoBack ? navigate(-1) : closeSong())}
+    >
       {song && <SongDetails song={song} />}
       {!song && isFetching && <Spinner />}
       {!song && !isFetching && (
@@ -66,9 +73,9 @@ const Dialog = ({ label, onClose, children }: DialogProps) => {
 };
 
 const SongDetails = ({ song }: { song: EnhancedTrack }) => {
-  const { title, artist, image, positions, averagePosition } = song;
+  const { openArtist } = useListParams();
+  const { title, artist, image, positions, averagePosition, bestYear } = song;
   const years = Object.keys(positions);
-  const best = years.reduce((a, b) => (positions[b] < positions[a] ? b : a));
   const latest = years[years.length - 1];
 
   return (
@@ -77,7 +84,11 @@ const SongDetails = ({ song }: { song: EnhancedTrack }) => {
         <img src={image} alt="" />
         <div>
           <h2>{title}</h2>
-          <p>{artist}</p>
+          <p>
+            <button type="button" onClick={() => openArtist(artist)}>
+              {artist}
+            </button>
+          </p>
         </div>
       </header>
 
@@ -85,7 +96,7 @@ const SongDetails = ({ song }: { song: EnhancedTrack }) => {
         <div>
           <dt>Best position</dt>
           <dd>
-            {positions[best]} <small>in {best}</small>
+            {song.bestPosition} <small>in {bestYear}</small>
           </dd>
         </div>
         <div>
@@ -106,7 +117,7 @@ const SongDetails = ({ song }: { song: EnhancedTrack }) => {
         </div>
       </dl>
 
-      <PositionChart positions={positions} bestYear={best} />
+      <PositionChart positions={positions} bestYear={bestYear} />
     </>
   );
 };

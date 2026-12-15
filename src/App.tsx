@@ -7,10 +7,10 @@ import { ViewNav } from "@components/ViewNav";
 function App() {
   return (
     <div className={styles.container}>
-      <aside className={styles.sidebar}>
+      <div className={styles.bar}>
         <ViewNav />
         <Filters />
-      </aside>
+      </div>
 
       <main>
         <List />

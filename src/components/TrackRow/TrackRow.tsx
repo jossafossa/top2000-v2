@@ -9,7 +9,8 @@ type TrackRowProps = PropsWithChildren<{
   title: string;
   subtitle?: string;
   position?: number;
-  onClick?: () => void;
+  onClick: () => void;
+  onSubtitleClick?: () => void;
 }>;
 
 export const TrackRow = ({
@@ -18,6 +19,7 @@ export const TrackRow = ({
   subtitle,
   position,
   onClick,
+  onSubtitleClick,
   children,
 }: TrackRowProps) => {
   return (
@@ -37,16 +39,22 @@ export const TrackRow = ({
 
         <section>
           <h2>
-            {onClick ? (
-              <button type="button" onClick={onClick}>
-                {title}
-              </button>
-            ) : (
-              title
-            )}
+            <button type="button" onClick={onClick}>
+              {title}
+            </button>
           </h2>
 
-          {subtitle !== undefined && <h3>{subtitle}</h3>}
+          {subtitle !== undefined && (
+            <h3>
+              {onSubtitleClick ? (
+                <button type="button" onClick={onSubtitleClick}>
+                  {subtitle}
+                </button>
+              ) : (
+                subtitle
+              )}
+            </h3>
+          )}
         </section>
 
         {children}
