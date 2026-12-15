@@ -9,7 +9,8 @@ import { useYears } from "@utils/useYears";
 
 export const YearList = () => {
   const { positions, isLoading } = useYears();
-  const { selectedYear, compareYear, openSong, openArtist } = useListParams();
+  const { selectedYear, compareYear, sortType, openSong, openArtist } =
+    useListParams();
   const amountOfNew = positions.filter(({ isNew }) => isNew).length;
 
   return (
@@ -32,6 +33,7 @@ export const YearList = () => {
             key={`${position.title}-${index}`}
             track={position}
             year={selectedYear}
+            sortType={sortType}
             onSelect={openSong}
             onSelectArtist={openArtist}
           />

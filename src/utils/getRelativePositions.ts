@@ -1,10 +1,10 @@
-import type { RankedTrack, Track } from "@assets/Top2000Api";
+import type { ListedTrack, RankedTrack, Track } from "@assets/Top2000Api";
 
 /** A song that is new in a list comes from just below it */
 const BELOW_LIST = 2001;
 
 export const getRelativePositions = (
-  tracks: (Track & Pick<RankedTrack, "artists">)[],
+  tracks: ListedTrack[],
   getComparePosition: ((track: Track) => number | undefined) | undefined
 ): RankedTrack[] =>
   tracks.map((track) => {

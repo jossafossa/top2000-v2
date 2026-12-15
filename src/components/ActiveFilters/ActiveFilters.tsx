@@ -3,21 +3,32 @@ import styles from "./ActiveFilters.module.scss";
 
 type ActiveFiltersProps = {
   hasArtists: boolean;
+  showOptions: Record<string, { label: string }>;
 };
 
 /** Everything that hides songs from the list, to remove again */
-export const ActiveFilters = ({ hasArtists }: ActiveFiltersProps) => {
+export const ActiveFilters = ({
+  hasArtists,
+  showOptions,
+}: ActiveFiltersProps) => {
   const {
     searchQuery,
     setSearchQuery,
     selectedArtists,
     setSelectedArtists,
+    selectedShow,
+    setSelectedShow,
     clearFilters,
   } = useListParams();
+
+  const show = selectedShow ? showOptions[selectedShow] : undefined;
 
   const filters = [
     ...(searchQuery
       ? [{ label: `“${searchQuery}”`, remove: () => setSearchQuery("") }]
+      : []),
+    ...(show
+      ? [{ label: show.label, remove: () => setSelectedShow(undefined) }]
       : []),
     ...(hasArtists ? selectedArtists : []).map((artist) => ({
       label: artist,

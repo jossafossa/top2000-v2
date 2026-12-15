@@ -10,11 +10,13 @@ import {
 import type { SortKey } from "./sortBy";
 import { YEARS } from "./years";
 
-export type View = "years" | "songs" | "artists";
+export type View = "years" | "songs" | "artists" | "stats";
+/** Stats of the selected year, or of all years together */
+export type StatsPeriod = "year" | "all";
 /** What is on screen: a view, or the page of one artist */
 export type Page = View | "artist";
 
-const DEFAULT_SORT: Record<Page, SortKey> = {
+const DEFAULT_SORT: Record<Exclude<Page, "stats">, SortKey> = {
   years: "position",
   songs: "position",
   artists: "amountOfSongs",
@@ -23,10 +25,14 @@ const DEFAULT_SORT: Record<Page, SortKey> = {
 
 const PARAMS = {
   view: withDefault(
-    createEnumParam<View>(["years", "songs", "artists"]),
+    createEnumParam<View>(["years", "songs", "artists", "stats"]),
     "years" as const
   ),
   year: StringParam,
+  period: withDefault(
+    createEnumParam<StatsPeriod>(["year", "all"]),
+    "year" as const
+  ),
   previous: StringParam,
   position: StringParam,
   direction: withDefault(BooleanParam, true),
@@ -34,10 +40,22 @@ const PARAMS = {
   song: StringParam,
   artist: StringParam,
   artists: ArrayParam,
+  show: StringParam,
+  artistYear: StringParam,
 };
 
 const NO_SORT = { position: undefined, direction: undefined };
-const NO_FILTERS = { s: undefined, artists: undefined };
+const NO_FILTERS = { s: undefined, artists: undefined, show: undefined };
+
+/** A list with a sorting and filter, like the stats open */
+export type ListTarget = {
+  view: View;
+  sort?: SortKey;
+  isReversed?: boolean;
+  show?: string;
+  year?: string;
+  artistYear?: string;
+};
 
 const getYearBefore = (year: string): string | undefined =>
   YEARS[YEARS.indexOf(year) + 1];
@@ -67,7 +85,15 @@ export const useListParams = () => {
     page,
     // Not every page has the same sort options
     setView: (view: View) =>
-      updateList({ view, artist: undefined, ...NO_SORT }),
+      updateList({ view, artist: undefined, show: undefined, ...NO_SORT }),
+    openList: ({ sort, isReversed, year, ...target }: ListTarget) =>
+      updateList({
+        ...NO_FILTERS,
+        ...target,
+        ...(year && { year, previous: undefined }),
+        position: sort,
+        direction: isReversed ? false : undefined,
+      }),
     openedArtist: params.artist,
     openArtist: useCallback(
       (artist: string) => {
@@ -78,6 +104,8 @@ export const useListParams = () => {
     ),
     selectedYear,
     setSelectedYear: (year: string) => updateList({ year }),
+    statsPeriod: params.period,
+    setStatsPeriod: (period: StatsPeriod) => updateList({ period }),
     compareYear,
     isComparedToYearBefore: compareYear === getYearBefore(selectedYear),
     // Only remember another year than the default, so it follows the selected year
@@ -85,7 +113,8 @@ export const useListParams = () => {
       updateList({
         previous: year === getYearBefore(selectedYear) ? undefined : year,
       }),
-    sortType: (params.position ?? DEFAULT_SORT[page]) as SortKey,
+    sortType: (params.position ??
+      (page === "stats" ? undefined : DEFAULT_SORT[page])) as SortKey,
     sortDirection: params.direction,
     setSort: (position: SortKey, direction: boolean) =>
       updateList({ position, direction }),
@@ -95,6 +124,13 @@ export const useListParams = () => {
     /** Only songs of these artists, or of everyone when empty */
     selectedArtists,
     setSelectedArtists: (artists: string[]) => updateList({ artists }),
+    /** Only a part of the list, like the new songs */
+    selectedShow: params.show,
+    setSelectedShow: (show: string | undefined) => updateList({ show }),
+    /** Year of the list of artists, or undefined for all years */
+    artistYear: YEARS.find((year) => year === params.artistYear),
+    setArtistYear: (artistYear: string | undefined) =>
+      updateList({ artistYear, ...NO_SORT }),
     clearFilters: () => updateList(NO_FILTERS),
     /** A song is found by its position in a year, like 2026-5 */
     openedSong: params.song,

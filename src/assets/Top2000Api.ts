@@ -1,4 +1,9 @@
 import { downSize, UNKNOWN_IMAGE } from "@utils/coverImage";
+import {
+  getSongStats,
+  type SongStats,
+  type YearStats,
+} from "@utils/getSongStats";
 import { linkArtists } from "@utils/linkArtists";
 import { linkSongs } from "@utils/linkSongs";
 import { isOutdated, readYear, writeYear } from "@utils/yearCache";
@@ -13,35 +18,44 @@ export type Track = {
   apiPrefPosition: number;
 };
 
-export type RankedTrack = Track & {
-  /** The artist, and the artists it is a collab of */
-  artists: string[];
+export type RankedTrack = ListedTrack & {
   /** Places won or lost compared to another year, when there is one */
   change?: number;
   isNew: boolean;
 };
+
+/** The stats are missing until the lists of all years are loaded */
+export type ListedTrack = Track &
+  Partial<YearStats> & {
+    /** The artist, and the artists it is a collab of */
+    artists: string[];
+  };
 
 /** A song with its position in every year it was in the list */
 export type LinkedSong = Pick<Track, "artist" | "title" | "image"> & {
   positions: Record<string, number>;
 };
 
-export type EnhancedTrack = LinkedSong & {
-  /** The artist, and the artists it is a collab of */
-  artists: string[];
-  /** Rank by average position */
-  position: number;
-  totalChange: number;
-  averageChange: number;
-  averagePosition: number;
-  bestPosition: number;
-  bestYear: string;
-};
+export type EnhancedTrack = LinkedSong &
+  SongStats & {
+    /** The artist, and the artists it is a collab of */
+    artists: string[];
+    /** Rank by average position */
+    position: number;
+    /** None of its artists has another song */
+    isOnlySong: boolean;
+  };
 
+/** Stats are of all years together, or of one year */
 export type Artist = {
   artist: string;
   songs: EnhancedTrack[];
   amountOfSongs: number;
+  /** Songs won or lost since the year before, only in the stats of one year */
+  extraSongs?: number;
+  /** 2000 for a number 1, down to 1 for number 2000 */
+  points: number;
+  bestPosition: number;
   /** Cover of the highest song */
   image: string;
 };
@@ -128,38 +142,22 @@ export class Top2000Api {
     const tracksPerYear = await Promise.all(
       years.map(async (year) => [year, await this.getYear(year)] as const)
     );
-    
+
     const songs = linkSongs(Object.fromEntries(tracksPerYear))
-      .map((song) => ({ ...song, ...this.getStats(song) }))
+      .map((song) => ({ ...song, ...getSongStats(song.positions) }))
       .sort((a, b) => a.averagePosition - b.averagePosition)
       .map((song, index) => ({ ...song, position: index + 1 }));
 
-    return linkArtists(songs);
-  }
-
-  getStats({ positions }: LinkedSong) {
-    const years = Object.keys(positions);
-    let totalPosition = 0;
-    let totalChange = 0;
-
-    for (const year of years) {
-      const previous = positions[Number(year) - 1] ?? 2000;
-
-      totalPosition += positions[year];
-      totalChange += Math.abs(previous - positions[year]);
+    const linkedSongs = linkArtists(songs);
+    const amounts = new Map<string, number>();
+    for (const artist of linkedSongs.flatMap(({ artists }) => artists)) {
+      amounts.set(artist, (amounts.get(artist) ?? 0) + 1);
     }
 
-    const bestYear = years.reduce((best, year) =>
-      positions[year] < positions[best] ? year : best
-    );
-
-    return {
-      bestYear,
-      bestPosition: positions[bestYear],
-      totalChange,
-      averageChange: Math.round(totalChange / years.length),
-      averagePosition: Number((totalPosition / years.length).toFixed(2)),
-    };
+    return linkedSongs.map((song) => ({
+      ...song,
+      isOnlySong: song.artists.every((artist) => amounts.get(artist) === 1),
+    }));
   }
 
   transformResponse(response: ApiResponse): Track[] {

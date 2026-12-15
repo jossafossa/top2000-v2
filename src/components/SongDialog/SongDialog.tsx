@@ -182,9 +182,37 @@ const SongDetails = ({ song }: { song: EnhancedTrack }) => {
         <div>
           <dt>Times in the list</dt>
           <dd>
-            {years.length} <small>of {YEARS.length}</small>
+            {song.times} <small>of {YEARS.length}</small>
           </dd>
         </div>
+        {song.longestBreak > 0 && (
+          <div>
+            <dt>Longest break</dt>
+            <dd>
+              {song.longestBreak}{" "}
+              <small>
+                {song.longestBreak === 1 ? "year" : "years"},{" "}
+                {song.longestBreakYears}
+              </small>
+            </dd>
+          </div>
+        )}
+        {song.biggestClimb > 0 && (
+          <div>
+            <dt>Biggest climb</dt>
+            <dd>
+              +{song.biggestClimb} <small>in {song.biggestClimbYear}</small>
+            </dd>
+          </div>
+        )}
+        {song.biggestDrop > 0 && (
+          <div>
+            <dt>Biggest drop</dt>
+            <dd>
+              -{song.biggestDrop} <small>in {song.biggestDropYear}</small>
+            </dd>
+          </div>
+        )}
       </dl>
 
       <PositionChart positions={positions} bestYear={bestYear} />

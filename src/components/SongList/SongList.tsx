@@ -16,7 +16,7 @@ export const SongList = () => {
     <>
       <ListHeader
         title={`All songs since ${YEARS[YEARS.length - 1]}`}
-        summary={!isLoading && `${formatAmount(songs.length, "song")}, ranked by average position`}
+        summary={!isLoading && formatAmount(songs.length, "song")}
       />
       <LazyScroller
         height={ROW_HEIGHT}

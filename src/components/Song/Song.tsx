@@ -1,7 +1,8 @@
 import { memo } from "react";
 import { type EnhancedTrack } from "@assets/Top2000Api";
-import { Label } from "@components/Label";
+import { Score } from "@components/Score";
 import { TrackRow } from "@components/TrackRow";
+import { getSongScore } from "@utils/getScore";
 import type { SortKey } from "@utils/sortBy";
 
 type SongProps = {
@@ -11,12 +12,6 @@ type SongProps = {
   onSelectArtist: (artist: string) => void;
 };
 
-const getSortedValue = (song: EnhancedTrack, sortType: SortKey) => {
-  if (sortType === "position") return song.averagePosition;
-  if (sortType === "totalChange") return song.totalChange;
-  if (sortType === "averageChange") return song.averageChange;
-};
-
 export const Song = memo(function Song({
   song,
   sortType,
@@ -24,7 +19,6 @@ export const Song = memo(function Song({
   onSelectArtist,
 }: SongProps) {
   const { title, artist, image, position, bestYear, bestPosition } = song;
-  const value = getSortedValue(song, sortType);
 
   return (
     <TrackRow
@@ -35,7 +29,9 @@ export const Song = memo(function Song({
       onSubtitleClick={() => onSelectArtist(artist)}
       onClick={() => onSelect(bestYear, bestPosition)}
     >
-      <footer>{value !== undefined && <Label>{value}</Label>}</footer>
+      <footer>
+        <Score {...getSongScore(song, sortType)} />
+      </footer>
     </TrackRow>
   );
 });

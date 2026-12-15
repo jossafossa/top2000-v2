@@ -1,19 +1,34 @@
 export type SortKey =
   | "position"
+  | "bestPosition"
+  | "debutPosition"
   | "title"
   | "artist"
   | "change"
   | "totalChange"
   | "averageChange"
-  | "bestPosition"
-  | "amountOfSongs";
+  | "amountOfSongs"
+  | "extraSongs"
+  | "points"
+  | "times"
+  | "streak"
+  | "yearsAway"
+  | "comebacks"
+  | "longestBreak"
+  | "numberOnes"
+  | "topTens"
+  | "biggestClimb"
+  | "biggestDrop"
+  | "longestClimb"
+  | "range";
 
-/** Sorted the other way around, so the biggest comes first */
-const BIGGEST_FIRST: SortKey[] = [
-  "change",
-  "totalChange",
-  "averageChange",
-  "amountOfSongs",
+/** From low to high. Everything else starts with the biggest */
+const SMALLEST_FIRST: SortKey[] = [
+  "position",
+  "bestPosition",
+  "debutPosition",
+  "title",
+  "artist",
 ];
 
 export function sortBy<T extends { [key in SortKey]?: string | number }>(
@@ -21,7 +36,7 @@ export function sortBy<T extends { [key in SortKey]?: string | number }>(
   key: SortKey,
   ascending: boolean
 ) {
-  const sign = ascending === BIGGEST_FIRST.includes(key) ? -1 : 1;
+  const sign = ascending === SMALLEST_FIRST.includes(key) ? 1 : -1;
 
   return [...items].sort((a, b) => {
     const left = a[key];

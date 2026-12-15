@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import type { Track } from "@assets/Top2000Api";
+import type { ListedTrack, Track } from "@assets/Top2000Api";
 import { useGetSongsQuery, useGetYearQuery } from "../store";
 import { getRelativePositions } from "./getRelativePositions";
 import { filterByArtist } from "./filterByArtist";
 import { searchBy } from "./searchBy";
+import { filterByShow, YEAR_SHOW } from "./showOptions";
 import { sortBy } from "./sortBy";
 import { useListParams } from "./useListParams";
 import { YEARS } from "./years";
@@ -25,14 +26,14 @@ export const useYearTracks = () => {
   // A list can spell an artist differently than other years do
   const tracks = useMemo(
     () =>
-      data.map((track) => {
-        const { artist, artists } = songsByPosition?.get(track.position) ?? {
-          artist: track.artist,
-          artists: [track.artist],
-        };
-        return { ...track, artist, artists };
+      data.map((track): ListedTrack => {
+        const song = songsByPosition?.get(track.position);
+        if (!song) return { ...track, artists: [track.artist] };
+
+        const { artist, artists, history } = song;
+        return { ...track, ...history[selectedYear], artist, artists };
       }),
-    [data, songsByPosition]
+    [data, songsByPosition, selectedYear]
   );
 
   return { tracks, songsByPosition, isFetching, isFetchingSongs };
@@ -46,6 +47,7 @@ export const useYears = () => {
     sortDirection,
     searchQuery,
     selectedArtists,
+    selectedShow,
   } = useListParams();
   const { tracks, songsByPosition, isFetching, isFetchingSongs } =
     useYearTracks();
@@ -74,15 +76,24 @@ export const useYears = () => {
   );
   const positions = useMemo(
     () =>
-      searchBy(filterByArtist(sorted, selectedArtists), searchQuery, [
-        "title",
-        "artist",
-      ]),
-    [sorted, searchQuery, selectedArtists]
+      searchBy(
+        filterByArtist(
+          filterByShow(sorted, YEAR_SHOW, selectedShow),
+          selectedArtists
+        ),
+        searchQuery,
+        ["title", "artist"]
+      ),
+    [sorted, searchQuery, selectedArtists, selectedShow]
   );
+
+  const needsAllYears =
+    !isComparedToYearBefore ||
+    Boolean(selectedShow) ||
+    !["position", "title", "artist", "change"].includes(sortType);
 
   return {
     positions,
-    isLoading: isFetching || (isFetchingSongs && !isComparedToYearBefore),
+    isLoading: isFetching || (isFetchingSongs && needsAllYears),
   };
 };

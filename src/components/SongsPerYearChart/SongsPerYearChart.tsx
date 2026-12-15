@@ -1,24 +1,30 @@
-import type { EnhancedTrack } from "@assets/Top2000Api";
 import { YearTable } from "@components/YearTable";
 import { formatAmount } from "@utils/formatAmount";
 import { YEARS } from "@utils/years";
 import styles from "./SongsPerYearChart.module.scss";
 
-const CHART_YEARS = [...YEARS].reverse();
+type SongsPerYearChartProps = {
+  title: string;
+  /** Newest first */
+  years?: string[];
+  getAmount: (year: string) => number;
+};
 
-export const SongsPerYearChart = ({ songs }: { songs: EnhancedTrack[] }) => {
-  const getAmount = (year: string) =>
-    songs.filter(({ positions }) => positions[year] !== undefined).length;
-
-  const amounts = CHART_YEARS.map(getAmount);
+export const SongsPerYearChart = ({
+  title,
+  years = YEARS,
+  getAmount,
+}: SongsPerYearChartProps) => {
+  const chartYears = [...years].reverse();
+  const amounts = chartYears.map(getAmount);
   const most = Math.max(...amounts);
 
   return (
     <figure className={styles.chart}>
-      <figcaption>Songs in the list per year</figcaption>
+      <figcaption>{title}</figcaption>
 
       <div className={styles.bars} aria-hidden>
-        {CHART_YEARS.map((year, index) => (
+        {chartYears.map((year, index) => (
           <div key={year} className={styles.bar}>
             <span className={styles.tooltip}>
               <strong>{formatAmount(amounts[index], "song")}</strong> {year}
@@ -31,7 +37,12 @@ export const SongsPerYearChart = ({ songs }: { songs: EnhancedTrack[] }) => {
         ))}
       </div>
 
-      <YearTable summary="Show all years" label="Songs" getValue={getAmount} />
+      <YearTable
+        summary="Show all years"
+        label="Songs"
+        years={years}
+        getValue={getAmount}
+      />
     </figure>
   );
 };

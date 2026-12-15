@@ -1,10 +1,12 @@
 import { useMemo } from "react";
 import { ListHeader } from "@components/ListHeader";
+import { Score } from "@components/Score";
 import { SongDialog } from "@components/SongDialog";
 import { SongsPerYearChart } from "@components/SongsPerYearChart";
 import { Spinner } from "@components/Spinner";
 import { TrackRow } from "@components/TrackRow";
 import { formatAmount } from "@utils/formatAmount";
+import { getSongScore } from "@utils/getScore";
 import { groupByArtist } from "@utils/groupByArtist";
 import { searchBy } from "@utils/searchBy";
 import { sortBy } from "@utils/sortBy";
@@ -49,23 +51,29 @@ export const ArtistPage = () => {
         summary={`${formatAmount(artist.amountOfSongs, "song")}, ${amountInLatest} in ${YEARS[0]}`}
       />
 
-      <SongsPerYearChart songs={artist.songs} />
+      <SongsPerYearChart
+        title="Songs in the list per year"
+        getAmount={(year) =>
+          artist.songs.filter(({ positions }) => positions[year] !== undefined)
+            .length
+        }
+      />
 
       <div className={styles.songs}>
-        {songs.map(({ title, artist: songArtist, image, positions, bestPosition, bestYear }) => (
+        {songs.map((song) => (
           <TrackRow
-            key={`${bestYear}-${bestPosition}`}
-            image={image}
-            title={title}
+            key={`${song.bestYear}-${song.bestPosition}`}
+            image={song.image}
+            title={song.title}
             subtitle={[
               // Only worth showing for a collab
-              ...(songArtist === artist.artist ? [] : [songArtist]),
-              `${formatAmount(Object.keys(positions).length, "time")} in the list`,
+              ...(song.artist === artist.artist ? [] : [song.artist]),
+              `${formatAmount(song.times, "time")} in the list`,
             ].join(", ")}
-            onClick={() => openSong(bestYear, bestPosition)}
+            onClick={() => openSong(song.bestYear, song.bestPosition)}
           >
             <footer>
-              Best {bestPosition} in {bestYear}
+              <Score {...getSongScore(song, sortType)} />
             </footer>
           </TrackRow>
         ))}

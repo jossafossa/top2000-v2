@@ -5,11 +5,17 @@ import styles from "./YearTable.module.scss";
 type YearTableProps = {
   summary: string;
   label: string;
+  years?: string[];
   getValue: (year: string) => ReactNode;
 };
 
 /** The numbers behind a chart */
-export const YearTable = ({ summary, label, getValue }: YearTableProps) => {
+export const YearTable = ({
+  summary,
+  label,
+  years = YEARS,
+  getValue,
+}: YearTableProps) => {
   return (
     <details className={styles.table}>
       <summary>{summary}</summary>
@@ -21,7 +27,7 @@ export const YearTable = ({ summary, label, getValue }: YearTableProps) => {
           </tr>
         </thead>
         <tbody>
-          {YEARS.map((year) => (
+          {years.map((year) => (
             <tr key={year}>
               <th scope="row">{year}</th>
               <td>{getValue(year)}</td>

@@ -19,6 +19,12 @@ export const groupByArtist = createSelector(
       artist,
       songs: artistSongs,
       amountOfSongs: artistSongs.length,
+      points: artistSongs
+        .flatMap(({ positions }) => Object.values(positions))
+        .reduce((total, position) => total + 2001 - position, 0),
+      bestPosition: Math.min(
+        ...artistSongs.map(({ bestPosition }) => bestPosition)
+      ),
       image: artistSongs[0].image,
     }));
   }

@@ -5,6 +5,7 @@ const VIEWS: { type: View; label: string }[] = [
   { type: "years", label: "Year" },
   { type: "songs", label: "Songs" },
   { type: "artists", label: "Artists" },
+  { type: "stats", label: "Stats" },
 ];
 
 export const ViewNav = () => {
