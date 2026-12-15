@@ -1,0 +1,17 @@
+.search {
+  width: 100%;
+  height: 44px;
+  margin-bottom: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background-color: transparent;
+  color: inherit;
+  // iOS zooms in on anything smaller
+  font-size: 1rem;
+}
+
+.message {
+  padding-block: 0.75rem;
+  color: var(--muted);
+}

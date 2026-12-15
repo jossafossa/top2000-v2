@@ -82,7 +82,9 @@ export const nl = {
   "Clear all": "Wis alles",
   "Left arrow key": "Pijltje naar links",
   "Right arrow key": "Pijltje naar rechts",
-  "Search and sort in the list": "Zoek en sorteer in de lijst",
+  "Show in list": "Toon in de lijst",
+  "Search in songs of {artist}": "Zoek in nummers van {artist}",
+  "No song found": "Geen nummer gevonden",
 
   // Dial, list and panel
   List: "Lijst",

@@ -7,6 +7,7 @@ import {
   useQueryParams,
   withDefault,
 } from "use-query-params";
+import { isPanelOverList } from "./isPanelOverList";
 import type { SortKey } from "./sortBy";
 import { YEARS } from "./years";
 
@@ -39,6 +40,7 @@ const PARAMS = {
 
 const NO_SORT = { position: undefined, direction: undefined };
 const NO_FILTERS = { s: undefined, show: undefined };
+const NO_PANEL = { song: undefined, artist: undefined };
 
 /** A list with a sorting and filter, like the stats open */
 export type ListTarget = {
@@ -75,7 +77,8 @@ export const useListParams = () => {
   return {
     view,
     // Not every view has the same sort options
-    setView: (view: View) => setParams({ view, ...NO_SORT, ...NO_FILTERS }),
+    setView: (view: View) =>
+      setParams({ view, ...NO_SORT, ...NO_FILTERS, ...NO_PANEL }),
     openList: ({ sort, isReversed, year, show, view }: ListTarget) =>
       setParams({
         view,
@@ -116,6 +119,8 @@ export const useListParams = () => {
           s: s || undefined,
           // The stats have nothing to search in
           ...(view === "stats" && { view: "list", ...NO_SORT }),
+          // Otherwise the results are not visible
+          ...(isPanelOverList() && NO_PANEL),
         },
         "replaceIn"
       ),
@@ -126,7 +131,7 @@ export const useListParams = () => {
     selectedArtists,
     setSelectedArtists: (artists: string[]) =>
       setParams({ artists: artists.length ? artists : undefined }),
-    /** The list with only the songs of one artist, to search and sort */
+    /** The list with only the songs of one artist, to sort and filter */
     openArtistInList: (artist: string) =>
       setParams({
         view: "list",
@@ -152,7 +157,6 @@ export const useListParams = () => {
     ),
     /** Goes to another artist, without a step extra in the history */
     switchArtist: (artist: string) => setParams({ artist }, "replaceIn"),
-    closePanel: () =>
-      setParams({ song: undefined, artist: undefined }, "replaceIn"),
+    closePanel: () => setParams(NO_PANEL, "replaceIn"),
   };
 };

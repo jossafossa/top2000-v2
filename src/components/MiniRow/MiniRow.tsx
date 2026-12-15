@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import styles from "./MiniRow.module.scss";
 
+/** Height of a row, in px */
+export const ROW_HEIGHT = 52;
+
 type MiniRowProps = {
   image: string;
   title: string;

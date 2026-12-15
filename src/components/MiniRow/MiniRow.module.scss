@@ -6,7 +6,7 @@
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  min-height: 52px;
+  min-height: 52px; // ROW_HEIGHT in MiniRow.tsx
 
   &:hover {
     background-color: var(--hover);

@@ -80,12 +80,21 @@ export const PanelFacts = ({ facts }: { facts: Fact[] }) => (
 
 type PanelListProps = {
   title: string;
+  /** Between the title and the list */
+  search?: ReactNode;
+  minHeight?: number;
   children: ReactNode;
 };
 
-export const PanelList = ({ title, children }: PanelListProps) => (
+export const PanelList = ({
+  title,
+  search,
+  minHeight,
+  children,
+}: PanelListProps) => (
   <section className={styles.list}>
     <h3>{title}</h3>
-    <ol>{children}</ol>
+    {search}
+    <ol style={{ minHeight }}>{children}</ol>
   </section>
 );
