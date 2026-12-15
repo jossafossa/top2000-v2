@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { YearTable } from "@components/YearTable";
 import { useWidth } from "@utils/useWidth";
 import { YEARS } from "@utils/years";
 import styles from "./PositionChart.module.scss";
@@ -168,25 +169,11 @@ export const PositionChart = ({ positions, bestYear }: PositionChartProps) => {
         )}
       </div>
 
-      <details className={styles.table}>
-        <summary>Show all positions</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Year</th>
-              <th scope="col">Position</th>
-            </tr>
-          </thead>
-          <tbody>
-            {YEARS.map((year) => (
-              <tr key={year}>
-                <th scope="row">{year}</th>
-                <td>{positions[year] ?? "Not in the list"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+      <YearTable
+        summary="Show all positions"
+        label="Position"
+        getValue={(year) => positions[year] ?? "Not in the list"}
+      />
     </figure>
   );
 };
