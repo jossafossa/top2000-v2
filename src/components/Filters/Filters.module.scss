@@ -1,40 +1,53 @@
+@use "@css/mixins" as *;
+
+// One compact block on small screens, a column in the sidebar on large ones
 .filters {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.active {
   display: flex;
-}
-
-.list {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
   flex-wrap: wrap;
-}
-
-.label {
-  display: flex;
-  align-items: center;
+  align-items: end;
   gap: 0.5rem;
-}
 
-.table {
-  tr:nth-child(1) td {
-    border-top: 1px solid var(--foreground);
-  }
-  td {
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--foreground);
+  @include breakpoint(lg) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
   }
 }
 
-.line {
-  border: none;
-  height: 1px;
-  width: 100%;
-  margin: 0;
-  background-color: var(--foreground);
+.search {
+  flex: 1 0 100%;
+
+  @include breakpoint(lg) {
+    flex: none;
+  }
+}
+
+.field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  > span {
+    font-size: 80%;
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+}
+
+.sort {
+  flex: 1.5;
+  display: flex;
+  align-items: end;
+  gap: 0.25rem;
+
+  select {
+    width: 100%;
+  }
+}
+
+.direction {
+  @include control;
+  color: inherit;
+  cursor: pointer;
 }

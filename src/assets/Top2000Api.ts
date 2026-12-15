@@ -6,9 +6,13 @@ export type Track = {
   title: string;
   image: string;
   position: number;
-  change: number;
-  isNew: boolean;
   apiPrefPosition: number;
+};
+
+export type RankedTrack = Track & {
+  /** Places won or lost compared to another year, when there is one */
+  change?: number;
+  isNew: boolean;
 };
 
 export type MultiYearTrack = Track & {
@@ -215,8 +219,6 @@ export class Top2000Api {
         image: downSize(coverURL, 200, 200),
         position: position.current,
         apiPrefPosition: position.previous,
-        change: 0,
-        isNew: false,
       };
     });
   }

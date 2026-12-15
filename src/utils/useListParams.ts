@@ -1,34 +1,69 @@
+import { useCallback } from "react";
 import {
   BooleanParam,
+  createEnumParam,
   StringParam,
   useQueryParams,
   withDefault,
 } from "use-query-params";
-import type { EnhancedTrack } from "@assets/Top2000Api";
+import type { SortKey } from "./sortBy";
 import { YEARS } from "./years";
 
+export type ListType = "years" | "songs" | "artists";
+
 const PARAMS = {
-  year: withDefault(StringParam, YEARS[0]),
-  previous: withDefault(StringParam, "previous"),
+  view: withDefault(
+    createEnumParam<ListType>(["years", "songs", "artists"]),
+    "years" as const
+  ),
+  year: StringParam,
+  previous: StringParam,
   position: withDefault(StringParam, "position"),
   direction: withDefault(BooleanParam, true),
   s: withDefault(StringParam, ""),
+  song: StringParam,
 };
+
+const getYearBefore = (year: string): string | undefined =>
+  YEARS[YEARS.indexOf(year) + 1];
 
 /** The state of the list, which lives in the URL */
 export const useListParams = () => {
   const [params, setParams] = useQueryParams(PARAMS);
 
+  const selectedYear = YEARS.find((year) => year === params.year) ?? YEARS[0];
+  const compareYear =
+    YEARS.find((year) => year === params.previous && year !== selectedYear) ??
+    getYearBefore(selectedYear);
+
+  /** Changes what the list shows, so start at the top again */
+  const updateList = (...args: Parameters<typeof setParams>) => {
+    setParams(...args);
+    window.scrollTo(0, 0);
+  };
+
   return {
-    selectedYear: params.year,
-    setSelectedYear: (year: string) => setParams({ year }),
-    compareYear: params.previous,
-    setCompareYear: (previous: string) => setParams({ previous }),
-    sortType: params.position as keyof EnhancedTrack,
+    listType: params.view,
+    // Not every list has the same sort options
+    setListType: (view: ListType) =>
+      updateList({ view, position: undefined, direction: undefined }),
+    selectedYear,
+    setSelectedYear: (year: string) => updateList({ year }),
+    compareYear,
+    // Only remember another year than the default, so it follows the selected year
+    setCompareYear: (year: string) =>
+      updateList({
+        previous: year === getYearBefore(selectedYear) ? undefined : year,
+      }),
+    sortType: params.position as SortKey,
     sortDirection: params.direction,
-    setSort: (position: keyof EnhancedTrack, direction: boolean) =>
-      setParams({ position, direction }),
+    setSort: (position: SortKey, direction: boolean) =>
+      updateList({ position, direction }),
     searchQuery: params.s,
-    setSearchQuery: (s: string) => setParams({ s }),
+    setSearchQuery: (s: string) =>
+      updateList({ s: s || undefined }, "replaceIn"),
+    songId: params.song,
+    openSong: useCallback((song: string) => setParams({ song }), [setParams]),
+    closeSong: () => setParams({ song: undefined }, "replaceIn"),
   };
 };

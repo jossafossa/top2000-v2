@@ -1,0 +1,27 @@
+@use "@css/mixins" as *;
+
+.nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.view {
+  padding: 0.25rem 0;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  opacity: 0.6;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  &[aria-current] {
+    border-color: var(--primary);
+    opacity: 1;
+  }
+}

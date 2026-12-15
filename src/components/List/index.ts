@@ -1,1 +1,1 @@
-export { List, type ListType } from "./List";
+export { List } from "./List";

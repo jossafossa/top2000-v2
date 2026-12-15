@@ -9,6 +9,7 @@ type TrackRowProps = PropsWithChildren<{
   title: string;
   subtitle?: string;
   position?: number;
+  onClick?: () => void;
 }>;
 
 export const TrackRow = ({
@@ -16,6 +17,7 @@ export const TrackRow = ({
   title,
   subtitle,
   position,
+  onClick,
   children,
 }: TrackRowProps) => {
   return (
@@ -29,12 +31,20 @@ export const TrackRow = ({
       <article className={styles.track}>
         <header>
           <picture>
-            <img src={image} />
+            <img src={image} alt="" />
           </picture>
         </header>
 
         <section>
-          <h2>{title}</h2>
+          <h2>
+            {onClick ? (
+              <button type="button" onClick={onClick}>
+                {title}
+              </button>
+            ) : (
+              title
+            )}
+          </h2>
 
           {subtitle !== undefined && <h3>{subtitle}</h3>}
         </section>

@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import type { EnhancedTrack } from "@assets/Top2000Api";
 import { useGetSongsQuery } from "../store";
-import { getStats } from "./getStats";
 import { searchBy } from "./searchBy";
 import { sortBy } from "./sortBy";
 import { useListParams } from "./useListParams";
@@ -22,5 +21,5 @@ export const useSongs = () => {
     [sorted, searchQuery]
   );
 
-  return { songs, stats: getStats(songs), isLoading };
+  return { songs, isLoading };
 };

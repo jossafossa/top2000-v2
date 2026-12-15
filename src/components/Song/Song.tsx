@@ -2,25 +2,37 @@ import { memo } from "react";
 import { type EnhancedTrack } from "@assets/Top2000Api";
 import { Label } from "@components/Label";
 import { TrackRow } from "@components/TrackRow";
-import { getChangeStyle } from "@utils/getChangeStyle";
+import type { SortKey } from "@utils/sortBy";
 
 type SongProps = {
   song: EnhancedTrack;
-  sortType: keyof EnhancedTrack;
+  sortType: SortKey;
+  onSelect: (id: string) => void;
 };
 
-export const Song = memo(function Song({ song, sortType }: SongProps) {
-  const { title, artist, image, position } = song;
-  const value = song[sortType === "position" ? "averagePosition" : sortType];
-  const showLabel = sortType !== "title" && sortType !== "artist";
+const getSortedValue = (song: EnhancedTrack, sortType: SortKey) => {
+  if (sortType === "position") return song.averagePosition;
+  if (sortType === "totalChange") return song.totalChange;
+  if (sortType === "averageChange") return song.averageChange;
+};
+
+export const Song = memo(function Song({
+  song,
+  sortType,
+  onSelect,
+}: SongProps) {
+  const { id, title, artist, image, position } = song;
+  const value = getSortedValue(song, sortType);
 
   return (
-    <TrackRow image={image} title={title} subtitle={artist} position={position}>
-      {showLabel && (
-        <Label title={sortType} style={getChangeStyle(Number(value))}>
-          {String(value)}
-        </Label>
-      )}
+    <TrackRow
+      image={image}
+      title={title}
+      subtitle={artist}
+      position={position}
+      onClick={() => onSelect(id)}
+    >
+      <footer>{value !== undefined && <Label>{value}</Label>}</footer>
     </TrackRow>
   );
 });

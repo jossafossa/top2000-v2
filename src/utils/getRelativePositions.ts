@@ -1,26 +1,25 @@
-import type { Track } from "@assets/Top2000Api";
+import type { RankedTrack, Track } from "@assets/Top2000Api";
 
 export const getRelativePositions = (
   tracks: Track[],
-  comparePositions: Track[]
-) => {
-  const compareToPrevious = comparePositions.length === 0;
+  compareTracks: Track[] | undefined
+): RankedTrack[] => {
+  if (!compareTracks) return tracks.map((track) => ({ ...track, isNew: false }));
 
   // Ids can collide: the first track with an id wins
-  const compareById = new Map<string, number>();
-  for (const { id, position } of comparePositions) {
-    if (!compareById.has(id)) compareById.set(id, position);
+  const comparePositions = new Map<string, number>();
+  for (const { id, position } of compareTracks) {
+    if (!comparePositions.has(id)) comparePositions.set(id, position);
   }
 
   return tracks.map((track) => {
-    const previousPosition = compareToPrevious
-      ? track.apiPrefPosition || tracks.length
-      : compareById.get(track.id) ?? tracks.length;
+    const comparePosition = comparePositions.get(track.id);
 
     return {
       ...track,
-      change: previousPosition - track.position,
-      isNew: previousPosition === tracks.length,
+      // A new track comes from just below the list
+      change: (comparePosition ?? compareTracks.length + 1) - track.position,
+      isNew: comparePosition === undefined,
     };
   });
 };

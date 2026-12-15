@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Artist, EnhancedTrack } from "@assets/Top2000Api";
+import type { EnhancedTrack } from "@assets/Top2000Api";
 import { useGetSongsQuery } from "../store";
 import { groupByArtist } from "./groupByArtist";
 import { searchBy } from "./searchBy";
@@ -14,7 +14,7 @@ export const useArtists = () => {
   const { data = NO_SONGS, isFetching: isLoading } = useGetSongsQuery(YEARS);
 
   const sorted = useMemo(
-    () => sortBy(groupByArtist(data), sortType as keyof Artist, sortDirection),
+    () => sortBy(groupByArtist(data), sortType, sortDirection),
     [data, sortType, sortDirection]
   );
   const artists = useMemo(

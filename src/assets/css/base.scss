@@ -17,6 +17,14 @@
   --color: light-dark(var(--black), var(--white));
 }
 
+html {
+  scrollbar-gutter: stable;
+
+  &:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
 body {
   margin: 0;
   padding: 0;

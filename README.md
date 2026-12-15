@@ -9,7 +9,6 @@ pnpm run dev
 
 ## TODO
 
-- move filters to offcanvas
 - play preview
 - currently playing
 - group by artist

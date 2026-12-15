@@ -1,16 +1,6 @@
 .container {
   position: relative;
-  height: 100%;
-}
-
-.scroll {
-  overflow-y: auto;
-  height: 100%;
-}
-
-.inner {
-  position: relative;
-  display: grid;
+  min-height: 50vh;
 }
 
 .track {
@@ -29,15 +19,20 @@
   }
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  text-align: center;
   opacity: 0;
   transition: 0.25s ease;
-  z-index: 3;
+  z-index: 1;
   pointer-events: none;
 
   &.active {
     opacity: 1;
+  }
+
+  // The list is much taller than the screen: keep the spinner in view
+  > * {
+    position: sticky;
+    top: 45vh;
+    margin-top: 10vh;
   }
 }

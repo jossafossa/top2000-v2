@@ -1,19 +1,38 @@
 import { Position } from "@components/Position";
 import { LazyScroller } from "@components/LazyScroller";
+import { ListHeader } from "@components/ListHeader";
 import { ROW_HEIGHT } from "@components/TrackRow";
-import { useYears } from "@components/YearsContext";
+import { useListParams } from "@utils/useListParams";
+import { useYears } from "@utils/useYears";
 
 export const YearList = () => {
   const { positions, isLoading } = useYears();
+  const { selectedYear, compareYear, openSong } = useListParams();
+  const amountOfNew = positions.filter(({ isNew }) => isNew).length;
 
   return (
-    <LazyScroller
-      height={ROW_HEIGHT}
-      items={positions}
-      isLoading={isLoading}
-      renderItem={(position, index) => (
-        <Position key={`${position.id}-${index}`} {...position} />
-      )}
-    />
+    <>
+      <ListHeader
+        title={`Top 2000 from ${selectedYear}`}
+        summary={
+          !isLoading &&
+          `${positions.length} songs${
+            compareYear ? `, ${amountOfNew} not in ${compareYear}` : ""
+          }`
+        }
+      />
+      <LazyScroller
+        height={ROW_HEIGHT}
+        items={positions}
+        isLoading={isLoading}
+        renderItem={(position, index) => (
+          <Position
+            key={`${position.id}-${index}`}
+            track={position}
+            onSelect={openSong}
+          />
+        )}
+      />
+    </>
   );
 };

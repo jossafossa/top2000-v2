@@ -1,10 +1,13 @@
 import { memo } from "react";
-import { type Track } from "@assets/Top2000Api";
+import { type RankedTrack } from "@assets/Top2000Api";
 import { Label } from "@components/Label";
 import { TrackRow } from "@components/TrackRow";
 import { getChangeStyle } from "@utils/getChangeStyle";
 
-type PositionProps = Track;
+type PositionProps = {
+  track: RankedTrack;
+  onSelect: (id: string) => void;
+};
 
 const getChangeLabel = (change: number) => {
   if (change === 0) return "-";
@@ -12,18 +15,24 @@ const getChangeLabel = (change: number) => {
 };
 
 export const Position = memo(function Position({
-  title,
-  artist,
-  image,
-  change,
-  isNew,
-  position,
+  track,
+  onSelect,
 }: PositionProps) {
+  const { id, title, artist, image, change, isNew, position } = track;
+
   return (
-    <TrackRow image={image} title={title} subtitle={artist} position={position}>
+    <TrackRow
+      image={image}
+      title={title}
+      subtitle={artist}
+      position={position}
+      onClick={() => onSelect(id)}
+    >
       <footer>
         {isNew && <Label>new</Label>}
-        <Label style={getChangeStyle(change)}>{getChangeLabel(change)}</Label>
+        {!isNew && change !== undefined && (
+          <Label style={getChangeStyle(change)}>{getChangeLabel(change)}</Label>
+        )}
       </footer>
     </TrackRow>
   );

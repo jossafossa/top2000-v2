@@ -1,19 +1,16 @@
 import { SongList } from "@components/SongList";
 import { YearList } from "@components/YearList";
 import { ArtistList } from "@components/ArtistList";
+import { useListParams } from "@utils/useListParams";
 
-export type ListType = "years" | "songs" | "artists";
+export const List = () => {
+  const { listType } = useListParams();
 
-type ListProps = {
-  type: ListType;
-};
-
-export const List = ({ type }: ListProps) => {
   return (
     <>
-      {type === "years" && <YearList />}
-      {type === "songs" && <SongList />}
-      {type === "artists" && <ArtistList />}
+      {listType === "years" && <YearList />}
+      {listType === "songs" && <SongList />}
+      {listType === "artists" && <ArtistList />}
     </>
   );
 };

@@ -79,6 +79,33 @@
       font-weight: bold;
     }
 
+    & button {
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      outline: none;
+
+      // Makes the whole row clickable
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 0.75rem;
+      }
+
+      &:hover::after {
+        background-color: color-mix(in srgb, var(--color) 6%, transparent);
+      }
+
+      &:focus-visible::after {
+        @include focus-border;
+      }
+    }
+
     & h3 {
       font-size: 80%;
       opacity: 0.7;
