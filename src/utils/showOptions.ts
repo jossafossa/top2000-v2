@@ -1,3 +1,4 @@
+import { t } from "./translate";
 import type { EnhancedTrack, RankedTrack } from "@assets/Top2000Api";
 import { YEARS } from "./years";
 
@@ -9,27 +10,27 @@ type ShowOption<T> = {
 /** Parts of the list of a year */
 export const YEAR_SHOW: Record<string, ShowOption<RankedTrack>> = {
   new: {
-    label: "New",
+    label: t("New"),
     test: ({ times }) => times === 1,
   },
   back: {
-    label: "Back again",
+    label: t("Back again"),
     test: ({ yearsAway = 0 }) => yearsAway > 0,
   },
   stayed: {
-    label: "Not new",
+    label: t("Not new"),
     test: ({ isNew }) => !isNew,
   },
   unmoved: {
-    label: "Did not move",
+    label: t("Did not move"),
     test: ({ change, isNew }) => change === 0 && !isNew,
   },
   best: {
-    label: "Higher than ever",
+    label: t("Higher than ever"),
     test: ({ isBestSoFar = false, times = 0 }) => isBestSoFar && times > 1,
   },
   leaving: {
-    label: "Gone a year later",
+    label: t("Gone a year later"),
     test: ({ isLeaving = false }) => isLeaving,
   },
 };
@@ -37,31 +38,31 @@ export const YEAR_SHOW: Record<string, ShowOption<RankedTrack>> = {
 /** Parts of the list of all songs */
 export const SONG_SHOW: Record<string, ShowOption<EnhancedTrack>> = {
   always: {
-    label: "In every list",
+    label: t("In every list"),
     test: ({ times }) => times === YEARS.length,
   },
   once: {
-    label: "Only once, then gone",
+    label: t("Only once, then gone"),
     test: ({ times, positions }) => times === 1 && !positions[YEARS[0]],
   },
   current: {
-    label: `In ${YEARS[0]}`,
+    label: t("In {year}", { year: YEARS[0] }),
     test: ({ positions }) => positions[YEARS[0]] !== undefined,
   },
   gone: {
-    label: `Not in ${YEARS[0]}`,
+    label: t("Not in {year}", { year: YEARS[0] }),
     test: ({ positions }) => positions[YEARS[0]] === undefined,
   },
   later: {
-    label: `New after ${YEARS[YEARS.length - 1]}`,
+    label: t("New after {year}", { year: YEARS[YEARS.length - 1] }),
     test: ({ debutYear }) => debutYear !== YEARS[YEARS.length - 1],
   },
   "never-first": {
-    label: "Never number 1",
+    label: t("Never number 1"),
     test: ({ numberOnes }) => numberOnes === 0,
   },
   "only-song": {
-    label: "Only song of the artist",
+    label: t("Only song of the artist"),
     test: ({ isOnlySong }) => isOnlySong,
   },
 };

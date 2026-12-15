@@ -1,3 +1,4 @@
+import { t } from "./translate";
 /** How a song did in one year, compared to the years before it */
 export type YearStats = {
   /** Number of years in the list, up to this one */
@@ -88,13 +89,19 @@ export const getSongStats = (positions: Record<string, number>): SongStats => {
     if (yearsAway > 0) comebacks++;
     if (yearsAway > longestBreak) {
       longestBreak = yearsAway;
-      longestBreakYears = `${lastYear} to ${year}`;
+      longestBreakYears = t("{firstYear} to {lastYear}", {
+        firstYear: lastYear,
+        lastYear: year,
+      });
     }
     if (change > climb.amount) climb = { amount: change, year };
     if (-change > drop.amount) drop = { amount: -change, year };
     if (yearsClimbing > longestClimb) {
       longestClimb = yearsClimbing;
-      longestClimbYears = `${Number(year) - yearsClimbing} to ${year}`;
+      longestClimbYears = t("{firstYear} to {lastYear}", {
+        firstYear: Number(year) - yearsClimbing,
+        lastYear: year,
+      });
     }
   });
 

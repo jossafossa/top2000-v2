@@ -1,3 +1,4 @@
+import { t } from "./translate";
 import type { SortKey } from "./sortBy";
 import { YEARS } from "./years";
 
@@ -18,53 +19,53 @@ type YearStat = Stat & {
 
 export const getYearStats = (yearBefore: string): YearStat[] => [
   {
-    title: "Longest time away",
-    description: "Back in the list after the longest break",
+    title: t("Longest time away"),
+    description: t("Back in the list after the longest break"),
     sort: "yearsAway",
     show: "back",
   },
   {
-    title: "Biggest climbers",
-    description: `Most places won since ${yearBefore}`,
+    title: t("Biggest climbers"),
+    description: t("Most places won since {year}", { year: yearBefore }),
     sort: "change",
     show: "stayed",
   },
   {
-    title: "Biggest drops",
-    description: `Most places lost since ${yearBefore}`,
+    title: t("Biggest drops"),
+    description: t("Most places lost since {year}", { year: yearBefore }),
     sort: "change",
     isReversed: true,
     show: "stayed",
   },
   {
-    title: "Highest new songs",
-    description: "Never in the list before",
+    title: t("Highest new songs"),
+    description: t("Never in the list before"),
     sort: "position",
     show: "new",
   },
   {
-    title: "Late bloomers",
-    description: "Higher than ever, after all those years",
+    title: t("Late bloomers"),
+    description: t("Higher than ever, after all those years"),
     sort: "times",
     show: "best",
   },
   {
-    title: "End of an era",
-    description: "Gone after the most years in a row",
+    title: t("End of an era"),
+    description: t("Gone after the most years in a row"),
     sort: "streak",
     show: "leaving",
     isYearBefore: true,
   },
   {
-    title: "Highest songs that left",
-    description: `In the list of ${yearBefore}, but not anymore`,
+    title: t("Highest songs that left"),
+    description: t("In the list of {year}, but not anymore", { year: yearBefore }),
     sort: "position",
     show: "leaving",
     isYearBefore: true,
   },
   {
-    title: "Did not move",
-    description: `In the same place as in ${yearBefore}`,
+    title: t("Did not move"),
+    description: t("In the same place as in {year}", { year: yearBefore }),
     sort: "position",
     show: "unmoved",
   },
@@ -72,81 +73,83 @@ export const getYearStats = (yearBefore: string): YearStat[] => [
 
 export const YEAR_ARTIST_STATS: Stat[] = [
   {
-    title: "Most songs",
-    description: "Artists with the most songs in the list",
+    title: t("Most songs"),
+    description: t("Artists with the most songs in the list"),
     sort: "amountOfSongs",
   },
   {
-    title: "Artists on the rise",
-    description: "Most extra songs since the year before",
+    title: t("Artists on the rise"),
+    description: t("Most extra songs since the year before"),
     sort: "extraSongs",
   },
 ];
 
 export const SONG_STATS: Stat[] = [
   {
-    title: "Longest break",
-    description: "Away for the most years before coming back",
+    title: t("Longest break"),
+    description: t("Away for the most years before coming back"),
     sort: "longestBreak",
   },
   {
-    title: "Most breaks",
-    description: "Most times out of the list and back again",
+    title: t("Most breaks"),
+    description: t("Most times out of the list and back again"),
     sort: "comebacks",
   },
   {
-    title: "Number ones",
-    description: "Most years on top of the list",
+    title: t("Number ones"),
+    description: t("Most years on top of the list"),
     sort: "numberOnes",
   },
   {
-    title: "Always second best",
-    description: "Most years in the top 10, but never number 1",
+    title: t("Always second best"),
+    description: t("Most years in the top 10, but never number 1"),
     sort: "topTens",
     show: "never-first",
   },
   {
-    title: "Highest debuts",
-    description: `Highest first time in the list, after ${YEARS[YEARS.length - 1]}`,
+    title: t("Highest debuts"),
+    description: t("Highest first time in the list, after {year}", {
+      year: YEARS[YEARS.length - 1],
+    }),
     sort: "debutPosition",
     show: "later",
   },
   {
-    title: "Only way is up",
-    description: "Most years in a row with a higher position",
+    title: t("Only way is up"),
+    description: t("Most years in a row with a higher position"),
     sort: "longestClimb",
   },
   {
-    title: "Biggest climbs",
-    description: "Most places won in one year",
+    title: t("Biggest climbs"),
+    description: t("Most places won in one year"),
     sort: "biggestClimb",
   },
   {
-    title: "Biggest drops",
-    description: "Most places lost in one year",
+    title: t("Biggest drops ever"),
+    description: t("Most places lost in one year"),
     sort: "biggestDrop",
   },
   {
-    title: "Rock solid",
-    description: "In every list, with the smallest difference in position",
+    title: t("Rock solid"),
+    description: t("In every list, with the smallest difference in position"),
     sort: "range",
     isReversed: true,
     show: "always",
   },
   {
-    title: "Roller coasters",
-    description: "Biggest difference between best and worst position",
+    title: t("Roller coasters"),
+    description: t("Biggest difference between best and worst position"),
     sort: "range",
   },
   {
-    title: "One year wonders",
-    description: "Highest songs that were in the list only once",
+    title: t("One year wonders"),
+    description: t("Highest songs that were in the list only once"),
     sort: "bestPosition",
     show: "once",
   },
   {
-    title: "One song is enough",
-    description: "Most years in the list as the only song of the artist",
+    title: t("One song is enough"),
+    description: t("Most years in the list as the only song of the artist"),
     sort: "times",
     show: "only-song",
   },
@@ -154,13 +157,13 @@ export const SONG_STATS: Stat[] = [
 
 export const ARTIST_STATS: Stat[] = [
   {
-    title: "Greatest artists",
-    description: "2000 points for a number 1, down to 1 point for number 2000",
+    title: t("Greatest artists"),
+    description: t("2000 points for a number 1, down to 1 point for number 2000"),
     sort: "points",
   },
   {
-    title: "Most songs",
-    description: "Artists with the most different songs",
+    title: t("Most songs"),
+    description: t("Artists with the most different songs"),
     sort: "amountOfSongs",
   },
 ];

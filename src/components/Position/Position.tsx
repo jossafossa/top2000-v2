@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { memo } from "react";
 import { type RankedTrack } from "@assets/Top2000Api";
 import { Label } from "@components/Label";
@@ -42,7 +43,7 @@ export const Position = memo(function Position({
     >
       <footer>
         {score && <Score {...score} />}
-        {!score && isNew && <Label>new</Label>}
+        {!score && isNew && <Label>{t("new")}</Label>}
         {!score && !isNew && change !== undefined && (
           <Label style={getChangeStyle(change)}>{getChangeLabel(change)}</Label>
         )}

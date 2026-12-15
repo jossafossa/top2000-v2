@@ -49,12 +49,12 @@
   }
 
   &:first-child > .tooltip,
-  &:nth-child(-n + 4) > .tooltip {
+  &:nth-child(-n + 7) > .tooltip {
     left: 0;
     transform: none;
   }
 
-  &:nth-last-child(-n + 4) > .tooltip {
+  &:nth-last-child(-n + 7) > .tooltip {
     left: auto;
     right: 0;
     transform: none;

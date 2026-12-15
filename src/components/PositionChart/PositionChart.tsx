@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { YearTable } from "@components/YearTable";
 import { useWidth } from "@utils/useWidth";
@@ -66,7 +67,7 @@ export const PositionChart = ({ positions, bestYear }: PositionChartProps) => {
 
   return (
     <figure className={styles.chart}>
-      <figcaption>Position per year</figcaption>
+      <figcaption>{t("Position per year")}</figcaption>
 
       <div className={styles.plot} ref={ref}>
         {width > 0 && (
@@ -74,7 +75,9 @@ export const PositionChart = ({ positions, bestYear }: PositionChartProps) => {
             width={width}
             height={HEIGHT}
             role="img"
-            aria-label="Line chart of the position per year. Use the arrow keys to read each year."
+            aria-label={t(
+              "Line chart of the position per year. Use the arrow keys to read each year."
+            )}
             tabIndex={0}
             onPointerMove={handlePointer}
             onPointerDown={handlePointer}
@@ -164,15 +167,15 @@ export const PositionChart = ({ positions, bestYear }: PositionChartProps) => {
               top: activePosition ? yOf(active) + 14 : MARGIN.top + plotHeight / 2,
             }}
           >
-            <strong>{activePosition ?? "Not in the list"}</strong> {activeYear}
+            <strong>{activePosition ?? t("Not in the list")}</strong> {activeYear}
           </output>
         )}
       </div>
 
       <YearTable
-        summary="Show all positions"
-        label="Position"
-        getValue={(year) => positions[year] ?? "Not in the list"}
+        summary={t("Show all positions")}
+        label={t("Position")}
+        getValue={(year) => positions[year] ?? t("Not in the list")}
       />
     </figure>
   );

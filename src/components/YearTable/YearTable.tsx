@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import type { ReactNode } from "react";
 import { YEARS } from "@utils/years";
 import styles from "./YearTable.module.scss";
@@ -22,7 +23,7 @@ export const YearTable = ({
       <table>
         <thead>
           <tr>
-            <th scope="col">Year</th>
+            <th scope="col">{t("Year")}</th>
             <th scope="col">{label}</th>
           </tr>
         </thead>

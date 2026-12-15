@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { useMemo } from "react";
 import type { EnhancedTrack } from "@assets/Top2000Api";
 import { LazyScroller } from "@components/LazyScroller";
@@ -40,8 +41,8 @@ export const ArtistList = () => {
       <ListHeader
         title={
           artistYear
-            ? `Artists from ${artistYear}`
-            : `All artists since ${YEARS[YEARS.length - 1]}`
+            ? t("Artists from {year}", { year: artistYear })
+            : t("All artists since {year}", { year: YEARS[YEARS.length - 1] })
         }
         summary={!isFetching && formatAmount(artists.length, "artist")}
       />

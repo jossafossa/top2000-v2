@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { useMemo, useRef, useState } from "react";
 import { Input } from "@components/Input";
 import { searchBy } from "@utils/searchBy";
@@ -27,7 +28,7 @@ export const ArtistSelect = ({ songs }: ArtistSelectProps) => {
         buttonRef.current?.focus();
       }}
     >
-      <span id="artist-select">Artists</span>
+      <span id="artist-select">{t("Artists")}</span>
       <button
         ref={buttonRef}
         type="button"
@@ -36,7 +37,9 @@ export const ArtistSelect = ({ songs }: ArtistSelectProps) => {
         aria-describedby="artist-select"
         onClick={() => setIsOpen(!isOpen)}
       >
-        {selectedArtists.length ? `${selectedArtists.length} chosen` : "All"}
+        {selectedArtists.length
+          ? t("{amount} chosen", { amount: selectedArtists.length })
+          : t("All")}
       </button>
       {isOpen && <Options songs={songs} />}
     </div>
@@ -74,8 +77,8 @@ const Options = ({ songs }: ArtistSelectProps) => {
         autoFocus
         value={query}
         onChange={({ target }) => setQuery(target.value)}
-        placeholder="Search artist"
-        aria-label="Search artist"
+        placeholder={t("Search artist")}
+        aria-label={t("Search artist")}
       />
       <ul className={styles.options}>
         {found.map(({ artist, amount }) => (
@@ -91,7 +94,7 @@ const Options = ({ songs }: ArtistSelectProps) => {
             </label>
           </li>
         ))}
-        {found.length === 0 && <li>No artist found</li>}
+        {found.length === 0 && <li>{t("No artist found")}</li>}
       </ul>
     </div>
   );

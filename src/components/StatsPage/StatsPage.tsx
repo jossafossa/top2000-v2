@@ -1,3 +1,5 @@
+import { t } from "@utils/translate";
+import { formatAmount } from "@utils/formatAmount";
 import { useMemo, useState } from "react";
 import type { Artist, EnhancedTrack, RankedTrack } from "@assets/Top2000Api";
 import { ListHeader } from "@components/ListHeader";
@@ -38,7 +40,9 @@ export const StatsPage = () => {
     return isFetching ? (
       <Spinner />
     ) : (
-      <p>The stats could not be loaded. Reload the page to try again.</p>
+      <p>
+        {t("The stats could not be loaded. Reload the page to try again.")}
+      </p>
     );
   }
 
@@ -80,7 +84,7 @@ const YearStats = ({ songs }: StatsProps) => {
             (track) =>
               getYearScore(track, stat.sort) ?? {
                 value: `#${track.position}`,
-                detail: `in ${year}`,
+                detail: t("in {year}", { year }),
               },
             ({ position }) => ({ year, position })
           ),
@@ -88,10 +92,10 @@ const YearStats = ({ songs }: StatsProps) => {
         } satisfies SongCard;
       }),
       totals: [
-        { label: "New", show: "new", year: selectedYear },
-        { label: "Back again", show: "back", year: selectedYear },
-        { label: "Gone", show: "leaving", year: yearBefore },
-        { label: "Did not move", show: "unmoved", year: selectedYear },
+        { label: t("New"), show: "new", year: selectedYear },
+        { label: t("Back again"), show: "back", year: selectedYear },
+        { label: t("Gone"), show: "leaving", year: yearBefore },
+        { label: t("Did not move"), show: "unmoved", year: selectedYear },
       ].map((total) => ({
         ...total,
         amount: count(
@@ -105,11 +109,11 @@ const YearStats = ({ songs }: StatsProps) => {
   return (
     <>
       <ListHeader
-        title={`Stats of ${selectedYear}`}
+        title={t("Stats of {year}", { year: selectedYear })}
         summary={
           isFirst
-            ? "The first Top 2000, so there is nothing to compare it with"
-            : `Compared to ${yearBefore}`
+            ? t("The first Top 2000, so there is nothing to compare it with")
+            : t("Compared to {year}", { year: yearBefore })
         }
       />
 
@@ -163,8 +167,12 @@ const AllTimeStats = ({ songs }: StatsProps) => {
   return (
     <>
       <ListHeader
-        title="Stats of all time"
-        summary={`${songs.length} songs in ${YEARS.length} years, ${amountAlways} of them in every list`}
+        title={t("Stats of all time")}
+        summary={t("{songs} in {years}, {amount} of them in every list", {
+          songs: formatAmount(songs.length, "song"),
+          years: formatAmount(YEARS.length, "year"),
+          amount: amountAlways,
+        })}
       />
 
       <StatCards
@@ -175,7 +183,7 @@ const AllTimeStats = ({ songs }: StatsProps) => {
 
       <div className={styles.chart}>
         <SongsPerYearChart
-          title="New songs per year"
+          title={t("New songs per year")}
           // Everything was new in the first year
           years={YEARS.slice(0, -1)}
           getAmount={(year) =>

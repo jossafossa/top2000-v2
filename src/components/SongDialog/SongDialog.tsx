@@ -1,3 +1,5 @@
+import { t } from "@utils/translate";
+import { getNoun } from "@utils/formatAmount";
 import {
   useEffect,
   useRef,
@@ -51,7 +53,7 @@ export function SongDialog<T>({ list, getPlace }: SongDialogProps<T>) {
 
   return (
     <Dialog
-      label={song?.title ?? "Song"}
+      label={song?.title ?? t("Song")}
       onClose={close}
       onKeyDown={(event) => {
         // The chart uses the arrow keys as well
@@ -67,7 +69,7 @@ export function SongDialog<T>({ list, getPlace }: SongDialogProps<T>) {
               type="button"
               onClick={() => goTo(index - 1)}
               aria-disabled={index === 0}
-              aria-label="Previous song"
+              aria-label={t("Previous song")}
             >
               ‹
             </button>
@@ -75,12 +77,15 @@ export function SongDialog<T>({ list, getPlace }: SongDialogProps<T>) {
               type="button"
               onClick={() => goTo(index + 1)}
               aria-disabled={index === list.length - 1}
-              aria-label="Next song"
+              aria-label={t("Next song")}
             >
               ›
             </button>
             <span aria-live="polite">
-              {index + 1} of {list.length}
+              {t("{number} of {total}", {
+                number: index + 1,
+                total: list.length,
+              })}
             </span>
           </>
         )
@@ -89,7 +94,9 @@ export function SongDialog<T>({ list, getPlace }: SongDialogProps<T>) {
       {song && <SongDetails song={song} />}
       {!song && isFetching && <Spinner />}
       {!song && !isFetching && (
-        <p>This song could not be loaded. Reload the page to try again.</p>
+        <p>
+          {t("This song could not be loaded. Reload the page to try again.")}
+        </p>
       )}
     </Dialog>
   );
@@ -131,7 +138,7 @@ const Dialog = ({
       <div className={styles.content}>
         <form method="dialog" className={styles.toolbar}>
           {toolbar}
-          <button className={styles.close} aria-label="Close">
+          <button className={styles.close} aria-label={t("Close")}>
             ✕
           </button>
         </form>
@@ -164,34 +171,34 @@ const SongDetails = ({ song }: { song: EnhancedTrack }) => {
 
       <dl className={styles.facts}>
         <div>
-          <dt>Best position</dt>
+          <dt>{t("Best position")}</dt>
           <dd>
-            {song.bestPosition} <small>in {bestYear}</small>
+            {song.bestPosition} <small>{t("in {year}", { year: bestYear })}</small>
           </dd>
         </div>
         <div>
-          <dt>Latest position</dt>
+          <dt>{t("Latest position")}</dt>
           <dd>
-            {positions[latest]} <small>in {latest}</small>
+            {positions[latest]} <small>{t("in {year}", { year: latest })}</small>
           </dd>
         </div>
         <div>
-          <dt>Average position</dt>
+          <dt>{t("Average position")}</dt>
           <dd>{Math.round(averagePosition)}</dd>
         </div>
         <div>
-          <dt>Times in the list</dt>
+          <dt>{t("Times in the list")}</dt>
           <dd>
-            {song.times} <small>of {YEARS.length}</small>
+            {song.times} <small>{t("of {total}", { total: YEARS.length })}</small>
           </dd>
         </div>
         {song.longestBreak > 0 && (
           <div>
-            <dt>Longest break</dt>
+            <dt>{t("Longest break")}</dt>
             <dd>
               {song.longestBreak}{" "}
               <small>
-                {song.longestBreak === 1 ? "year" : "years"},{" "}
+                {getNoun(song.longestBreak, "year")},{" "}
                 {song.longestBreakYears}
               </small>
             </dd>
@@ -199,17 +206,17 @@ const SongDetails = ({ song }: { song: EnhancedTrack }) => {
         )}
         {song.biggestClimb > 0 && (
           <div>
-            <dt>Biggest climb</dt>
+            <dt>{t("Biggest climb")}</dt>
             <dd>
-              +{song.biggestClimb} <small>in {song.biggestClimbYear}</small>
+              +{song.biggestClimb} <small>{t("in {year}", { year: song.biggestClimbYear })}</small>
             </dd>
           </div>
         )}
         {song.biggestDrop > 0 && (
           <div>
-            <dt>Biggest drop</dt>
+            <dt>{t("Biggest drop")}</dt>
             <dd>
-              -{song.biggestDrop} <small>in {song.biggestDropYear}</small>
+              -{song.biggestDrop} <small>{t("in {year}", { year: song.biggestDropYear })}</small>
             </dd>
           </div>
         )}

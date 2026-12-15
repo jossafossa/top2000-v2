@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { YearTable } from "@components/YearTable";
 import { formatAmount } from "@utils/formatAmount";
 import { YEARS } from "@utils/years";
@@ -38,8 +39,8 @@ export const SongsPerYearChart = ({
       </div>
 
       <YearTable
-        summary="Show all years"
-        label="Songs"
+        summary={t("Show all years")}
+        label={t("Songs")}
         years={years}
         getValue={getAmount}
       />

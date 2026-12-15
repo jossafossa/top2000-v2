@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { useMemo } from "react";
 import { ListHeader } from "@components/ListHeader";
 import { Score } from "@components/Score";
@@ -36,7 +37,11 @@ export const ArtistPage = () => {
     return isFetching ? (
       <Spinner />
     ) : (
-      <p>There are no songs of {openedArtist} in the Top 2000.</p>
+      <p>
+        {t("There are no songs of {artist} in the Top 2000.", {
+          artist: openedArtist ?? "",
+        })}
+      </p>
     );
   }
 
@@ -48,11 +53,15 @@ export const ArtistPage = () => {
     <>
       <ListHeader
         title={artist.artist}
-        summary={`${formatAmount(artist.amountOfSongs, "song")}, ${amountInLatest} in ${YEARS[0]}`}
+        summary={t("{songs}, {amount} in {year}", {
+          songs: formatAmount(artist.amountOfSongs, "song"),
+          amount: amountInLatest,
+          year: YEARS[0],
+        })}
       />
 
       <SongsPerYearChart
-        title="Songs in the list per year"
+        title={t("Songs in the list per year")}
         getAmount={(year) =>
           artist.songs.filter(({ positions }) => positions[year] !== undefined)
             .length
@@ -68,7 +77,9 @@ export const ArtistPage = () => {
             subtitle={[
               // Only worth showing for a collab
               ...(song.artist === artist.artist ? [] : [song.artist]),
-              `${formatAmount(song.times, "time")} in the list`,
+              t("{times} in the list", {
+                times: formatAmount(song.times, "time"),
+              }),
             ].join(", ")}
             onClick={() => openSong(song.bestYear, song.bestPosition)}
           >

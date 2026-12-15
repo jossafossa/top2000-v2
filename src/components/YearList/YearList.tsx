@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { Position } from "@components/Position";
 import { LazyScroller } from "@components/LazyScroller";
 import { ListHeader } from "@components/ListHeader";
@@ -16,12 +17,16 @@ export const YearList = () => {
   return (
     <>
       <ListHeader
-        title={`Top 2000 from ${selectedYear}`}
+        title={t("Top 2000 from {year}", { year: selectedYear })}
         summary={
           !isLoading &&
-          `${formatAmount(positions.length, "song")}${
-            compareYear ? `, ${amountOfNew} not in ${compareYear}` : ""
-          }`
+          (compareYear
+            ? t("{songs}, {amount} not in {year}", {
+                songs: formatAmount(positions.length, "song"),
+                amount: amountOfNew,
+                year: compareYear,
+              })
+            : formatAmount(positions.length, "song"))
         }
       />
       <LazyScroller

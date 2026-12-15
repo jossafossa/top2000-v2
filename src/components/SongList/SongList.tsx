@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { LazyScroller } from "@components/LazyScroller";
 import { ListHeader } from "@components/ListHeader";
 import { Song } from "@components/Song";
@@ -15,7 +16,9 @@ export const SongList = () => {
   return (
     <>
       <ListHeader
-        title={`All songs since ${YEARS[YEARS.length - 1]}`}
+        title={t("All songs since {year}", {
+          year: YEARS[YEARS.length - 1],
+        })}
         summary={!isLoading && formatAmount(songs.length, "song")}
       />
       <LazyScroller

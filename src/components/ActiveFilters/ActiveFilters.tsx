@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { useListParams } from "@utils/useListParams";
 import styles from "./ActiveFilters.module.scss";
 
@@ -40,14 +41,14 @@ export const ActiveFilters = ({
   if (filters.length === 0) return null;
 
   return (
-    <ul className={styles.filters} aria-label="Active filters">
+    <ul className={styles.filters} aria-label={t("Active filters")}>
       {filters.map(({ label, remove }) => (
         <li key={label}>
           <button
             type="button"
             className={styles.filter}
             onClick={remove}
-            aria-label={`Remove filter ${label}`}
+            aria-label={t("Remove filter {label}", { label })}
           >
             {label} <span aria-hidden>✕</span>
           </button>
@@ -55,7 +56,7 @@ export const ActiveFilters = ({
       ))}
       <li>
         <button type="button" className={styles.clear} onClick={clearFilters}>
-          Clear all
+          {t("Clear all")}
         </button>
       </li>
     </ul>

@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import styles from "./Filters.module.scss";
 import { ActiveFilters } from "@components/ActiveFilters";
 import { ArtistSelect } from "@components/ArtistSelect";
@@ -17,47 +18,47 @@ type SortOptions = Partial<Record<SortKey, string>>;
 
 const SORT_OPTIONS: Record<ListPage, SortOptions> = {
   years: {
-    position: "Position",
-    title: "Title",
-    artist: "Artist",
-    change: "Change",
-    yearsAway: "Years away",
-    times: "Times in the list",
-    streak: "Years in a row",
+    position: t("Position"),
+    title: t("Title"),
+    artist: t("Artist"),
+    change: t("Change"),
+    yearsAway: t("Years away"),
+    times: t("Times in the list"),
+    streak: t("Years in a row"),
   },
   songs: {
-    position: "Average position",
-    bestPosition: "Best position",
-    debutPosition: "First position",
-    title: "Title",
-    artist: "Artist",
-    times: "Times in the list",
-    longestBreak: "Longest break",
-    comebacks: "Number of breaks",
-    numberOnes: "Years at number 1",
-    topTens: "Years in the top 10",
-    biggestClimb: "Biggest climb",
-    biggestDrop: "Biggest drop",
-    longestClimb: "Years climbing in a row",
-    range: "Best to worst position",
-    totalChange: "Total change",
-    averageChange: "Average change",
+    position: t("Average position"),
+    bestPosition: t("Best position"),
+    debutPosition: t("First position"),
+    title: t("Title"),
+    artist: t("Artist"),
+    times: t("Times in the list"),
+    longestBreak: t("Longest break"),
+    comebacks: t("Number of breaks"),
+    numberOnes: t("Years at number 1"),
+    topTens: t("Years in the top 10"),
+    biggestClimb: t("Biggest climb"),
+    biggestDrop: t("Biggest drop"),
+    longestClimb: t("Years climbing in a row"),
+    range: t("Best to worst position"),
+    totalChange: t("Total change"),
+    averageChange: t("Average change"),
   },
   artists: {
-    amountOfSongs: "Number of songs",
-    points: "Points",
-    bestPosition: "Best position",
-    artist: "Name",
+    amountOfSongs: t("Number of songs"),
+    points: t("Points"),
+    bestPosition: t("Best position"),
+    artist: t("Name"),
   },
   artist: {
-    bestPosition: "Best position",
-    position: "Average position",
-    title: "Title",
-    times: "Times in the list",
-    longestBreak: "Longest break",
-    comebacks: "Number of breaks",
-    biggestClimb: "Biggest climb",
-    biggestDrop: "Biggest drop",
+    bestPosition: t("Best position"),
+    position: t("Average position"),
+    title: t("Title"),
+    times: t("Times in the list"),
+    longestBreak: t("Longest break"),
+    comebacks: t("Number of breaks"),
+    biggestClimb: t("Biggest climb"),
+    biggestDrop: t("Biggest drop"),
   },
 };
 
@@ -71,10 +72,10 @@ const SHOW_OPTIONS: Record<ListPage, ShowOptions> = {
 };
 
 const SEARCH_LABELS: Record<ListPage, string> = {
-  years: "Search title or artist",
-  songs: "Search title or artist",
-  artists: "Search artist",
-  artist: "Search title",
+  years: t("Search title or artist"),
+  songs: t("Search title or artist"),
+  artists: t("Search artist"),
+  artist: t("Search title"),
 };
 
 export const Filters = () => {
@@ -105,13 +106,13 @@ const Sort = ({ page }: { page: ListPage }) => {
   const options: SortOptions = {
     ...SORT_OPTIONS[page],
     // One year has a year before it to compare with
-    ...(page === "artists" && artistYear && { extraSongs: "Extra songs" }),
+    ...(page === "artists" && artistYear && { extraSongs: t("Extra songs") }),
   };
 
   return (
     <div className={styles.sort}>
       <label className={styles.field}>
-        <span>Sort by</span>
+        <span>{t("Sort by")}</span>
         <Select
           onChange={({ target }) => setSort(target.value as SortKey, true)}
           value={sortType}
@@ -127,9 +128,9 @@ const Sort = ({ page }: { page: ListPage }) => {
         type="button"
         className={styles.direction}
         onClick={() => setSort(sortType, !sortDirection)}
-        aria-label="Reverse the order"
+        aria-label={t("Reverse the order")}
         aria-pressed={!sortDirection}
-        title="Reverse the order"
+        title={t("Reverse the order")}
       >
         {sortDirection ? "▼" : "▲"}
       </button>
@@ -138,8 +139,8 @@ const Sort = ({ page }: { page: ListPage }) => {
 };
 
 const PERIODS: { period: StatsPeriod; label: string }[] = [
-  { period: "year", label: "One year" },
-  { period: "all", label: "All time" },
+  { period: "year", label: t("One year") },
+  { period: "all", label: t("All time") },
 ];
 
 const StatsFilters = () => {
@@ -147,7 +148,7 @@ const StatsFilters = () => {
 
   return (
     <div className={styles.filters}>
-      <div className={styles.periods} role="group" aria-label="Period">
+      <div className={styles.periods} role="group" aria-label={t("Period")}>
         {PERIODS.map(({ period, label }) => (
           <button
             key={period}
@@ -169,7 +170,7 @@ const YearSelect = () => {
 
   return (
     <label className={styles.field}>
-      <span>Year</span>
+      <span>{t("Year")}</span>
       <Select
         onChange={({ target }) => setSelectedYear(target.value)}
         value={selectedYear}
@@ -195,12 +196,12 @@ const YearFilters = () => {
       <YearSelect />
 
       <label className={styles.field}>
-        <span>Compare to</span>
+        <span>{t("Compare to")}</span>
         <Select
           onChange={({ target }) => setCompareYear(target.value)}
           value={compareYear ?? ""}
         >
-          {!compareYear && <option value="">None</option>}
+          {!compareYear && <option value="">{t("None")}</option>}
           {YEARS.filter((year) => year !== selectedYear).map((year) => (
             <option key={year}>{year}</option>
           ))}
@@ -229,12 +230,12 @@ const ShowSelect = ({ options }: { options: ShowOptions }) => {
 
   return (
     <label className={styles.field}>
-      <span>Show</span>
+      <span>{t("Show")}</span>
       <Select
         onChange={({ target }) => setSelectedShow(target.value || undefined)}
         value={selectedShow ?? ""}
       >
-        <option value="">Everything</option>
+        <option value="">{t("Everything")}</option>
         {Object.entries(options).map(([show, { label }]) => (
           <option key={show} value={show}>
             {label}
@@ -250,12 +251,12 @@ const ArtistFilters = () => {
 
   return (
     <label className={styles.field}>
-      <span>Year</span>
+      <span>{t("Year")}</span>
       <Select
         onChange={({ target }) => setArtistYear(target.value || undefined)}
         value={artistYear ?? ""}
       >
-        <option value="">All years</option>
+        <option value="">{t("All years")}</option>
         {YEARS.map((year) => (
           <option key={year}>{year}</option>
         ))}

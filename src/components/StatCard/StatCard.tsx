@@ -1,3 +1,4 @@
+import { t } from "@utils/translate";
 import { Score } from "@components/Score";
 import type { Score as ScoreType } from "@utils/getScore";
 import styles from "./StatCard.module.scss";
@@ -49,10 +50,10 @@ export const StatCard = ({
       <button
         type="button"
         className={styles.more}
-        aria-label={`Show all of ${title}`}
+        aria-label={t("Show all of {title}", { title })}
         onClick={onShowAll}
       >
-        Show all
+        {t("Show all")}
       </button>
     </section>
   );
