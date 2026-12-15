@@ -1,0 +1,86 @@
+@use "@css/mixins" as *;
+
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background-color: var(--amber);
+  color: var(--on-amber);
+}
+
+.song {
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: 36px auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.625rem;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0.375rem 1rem;
+
+  @include breakpoint(md) {
+    grid-template-columns: 36px auto auto minmax(0, 1fr);
+    column-gap: 0.875rem;
+    min-height: 48px;
+    padding-inline: 1.5rem;
+  }
+
+  &:hover .title > strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    outline-color: var(--on-amber);
+  }
+
+  > img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+
+    // Beside both lines on a phone
+    grid-row: 1 / span 2;
+
+    @include breakpoint(md) {
+      grid-row: auto;
+    }
+  }
+}
+
+.label {
+  grid-column: 2 / -1;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  @include breakpoint(md) {
+    grid-column: auto;
+    font-size: 0.875rem;
+  }
+}
+
+.position {
+  font-stretch: 78%;
+
+  @include breakpoint(md) {
+    font-size: 1.25rem;
+  }
+}
+
+.title {
+  @include one-line;
+}
+
+.next {
+  display: none;
+
+  @include breakpoint(lg) {
+    @include one-line;
+    flex: 0 1 auto;
+    margin-left: auto;
+    padding-right: 1.5rem;
+    font-size: 0.875rem;
+  }
+}

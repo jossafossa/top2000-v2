@@ -147,6 +147,17 @@ export const useListParams = () => {
         setParams({ song: `${year}-${position}`, artist: undefined }),
       [setParams]
     ),
+    /** The song in the whole list of a year, in the order of that list */
+    openSongInList: (year: string, position: number) =>
+      setParams({
+        view: "list",
+        year,
+        song: `${year}-${position}`,
+        artist: undefined,
+        artists: undefined,
+        ...NO_SORT,
+        ...NO_FILTERS,
+      }),
     /** Goes to another song, without a step extra in the history */
     switchSong: (year: string, position: number) =>
       setParams({ song: `${year}-${position}` }, "replaceIn"),

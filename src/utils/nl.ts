@@ -86,6 +86,13 @@ export const nl = {
   "Search in songs of {artist}": "Zoek in nummers van {artist}",
   "No song found": "Geen nummer gevonden",
 
+  // During the Top 2000
+  "On the radio": "Op de radio",
+  "On the radio now": "Nu op de radio",
+  "Now playing": "Nu op de radio",
+  "Just played": "Net gedraaid",
+  Now: "Nu",
+
   // Dial, list and panel
   List: "Lijst",
   Records: "Records",

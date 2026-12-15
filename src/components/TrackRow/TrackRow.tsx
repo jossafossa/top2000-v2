@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import type { ReactNode } from "react";
 import type { Score } from "@utils/getScore";
+import { t } from "@utils/translate";
 import styles from "./TrackRow.module.scss";
 
 type TrackRowProps = {
@@ -15,6 +16,8 @@ type TrackRowProps = {
   /** The list is about the score, so a phone shows it instead of the history */
   isScoreFirst?: boolean;
   isSelected: boolean;
+  /** On the radio at this moment */
+  isPlaying?: boolean;
   onClick: () => void;
   onSubtitleClick?: () => void;
 };
@@ -29,6 +32,7 @@ export const TrackRow = ({
   score,
   isScoreFirst = false,
   isSelected,
+  isPlaying = false,
   onClick,
   onSubtitleClick,
 }: TrackRowProps) => {
@@ -43,7 +47,14 @@ export const TrackRow = ({
       <strong className={styles.position}>{position}</strong>
       <span className={styles.change}>{change}</span>
       {/* The key removes the previous cover while the next one loads */}
-      <img key={image} src={image} alt="" loading="lazy" />
+      <div className={styles.cover}>
+        <img key={image} src={image} alt="" loading="lazy" />
+        {isPlaying && (
+          <span role="img" aria-label={t("On the radio now")}>
+            ▶
+          </span>
+        )}
+      </div>
 
       <div className={styles.name}>
         <h2>

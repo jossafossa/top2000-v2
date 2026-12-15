@@ -1,6 +1,7 @@
 import styles from "./App.module.scss";
 import { LanguageSwitch } from "@components/LanguageSwitch";
 import { List } from "@components/List";
+import { NowPlaying } from "@components/NowPlaying";
 import { SearchInput } from "@components/SearchInput";
 import { ThemeSwitch } from "@components/ThemeSwitch";
 import { ViewNav } from "@components/ViewNav";
@@ -21,6 +22,8 @@ function App() {
         </div>
         <YearDial />
       </header>
+
+      <NowPlaying />
 
       <div className={styles.body}>
         <List />

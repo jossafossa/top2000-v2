@@ -87,6 +87,21 @@ export type ApiTrack = {
     title: string;
   };
 };
+/** A song that was on the radio */
+export type PlayedTrack = {
+  artist: string;
+  title: string;
+  endedAt: number;
+};
+
+type ApiPlayedTrack = {
+  artist: string;
+  title: string;
+  /** In Dutch time, like 2026-12-25T14:03:12 */
+  startdatetime: string;
+  enddatetime: string;
+};
+
 type ApiResponse = {
   chartDate: string;
   editionActive: boolean;
@@ -99,6 +114,7 @@ type ApiResponse = {
 };
 
 const BASE_URL = "https://www.nporadio2.nl/api/charts/";
+const PLAYED_URL = "https://www.nporadio2.nl/api/tracks";
 
 export class Top2000Api {
   private pendingYears = new Map<string, Promise<Track[]>>();
@@ -141,6 +157,23 @@ export class Top2000Api {
     const result = await fetch(this.getURL(year));
 
     return this.transformResponse(await result.json());
+  }
+
+  /** The last song that the radio started */
+  async getPlayed(): Promise<PlayedTrack | null> {
+    const result = await fetch(PLAYED_URL);
+    const { data }: { data: ApiPlayedTrack[] } = await result.json();
+    const [last] = data.sort((a, b) =>
+      b.startdatetime.localeCompare(a.startdatetime)
+    );
+    if (!last) return null;
+
+    return {
+      artist: last.artist,
+      title: last.title,
+      // The Top 2000 is always in winter time
+      endedAt: Date.parse(`${last.enddatetime}+01:00`),
+    };
   }
 
   async getSongs(years: string[]): Promise<EnhancedTrack[]> {

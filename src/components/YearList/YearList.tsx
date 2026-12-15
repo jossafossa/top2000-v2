@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { RankedTrack } from "@assets/Top2000Api";
 import { ChangeLabel, NewLabel } from "@components/ChangeLabel";
 import { ArtistSelect } from "@components/ArtistSelect";
@@ -6,9 +6,11 @@ import { ArtistTags } from "@components/ArtistTags";
 import { Chips } from "@components/Chips";
 import { DetailPanel } from "@components/DetailPanel";
 import { HistoryLine } from "@components/HistoryLine";
+import { HourHeading } from "@components/HourHeading";
 import { CompareSelect, FilterRow, ListBar, SortSelect } from "@components/ListBar";
 import { ListPage } from "@components/ListPage";
 import { TrackRow } from "@components/TrackRow";
+import { getHour } from "@utils/airHour";
 import { formatAmount } from "@utils/formatAmount";
 import { formatDay, formatTime } from "@utils/formatAirTime";
 import { getYearScore, type Score } from "@utils/getScore";
@@ -19,6 +21,7 @@ import { sortBy } from "@utils/sortBy";
 import { YEAR_SORT } from "@utils/sortOptions";
 import { t } from "@utils/translate";
 import { useListParams } from "@utils/useListParams";
+import { usePlaying } from "@utils/usePlaying";
 import { useSelection } from "@utils/useSelection";
 import { useAirTimes, useYearTracks } from "@utils/useYearTracks";
 import { YEARS } from "@utils/years";
@@ -38,6 +41,10 @@ export const YearList = ({ year }: { year: string }) => {
   const { tracks, isLoading, isComplete } = useYearTracks(year, compareYear);
   const { song } = useSelection();
   const airTimes = useAirTimes(year);
+  const { now, isOnAir, playing } = usePlaying();
+  // Only the order of the list is the order on the radio
+  const hasHours =
+    isOnAir && airTimes !== undefined && sortType === "position";
 
   const artistTracks = useMemo(
     () => filterByArtist(tracks, selectedArtists),
@@ -65,12 +72,21 @@ export const YearList = ({ year }: { year: string }) => {
     [artistTracks, selectedShow, year]
   );
 
+  const getAirHour = useCallback(
+    ({ position }: RankedTrack) => {
+      const airTime = airTimes?.get(position);
+      return airTime && getHour(airTime);
+    },
+    [airTimes]
+  );
+
   const getScore = (track: RankedTrack): Score | undefined => {
     const score = getYearScore(track, sortType);
     if (score) return score;
 
     const airTime = airTimes?.get(track.position);
-    if (airTime) {
+    // The heading already says it
+    if (airTime && !hasHours) {
       return { value: formatTime(airTime), detail: formatDay(airTime) };
     }
     return track.times ? getYearScore(track, "times") : undefined;
@@ -87,6 +103,10 @@ export const YearList = ({ year }: { year: string }) => {
         openedIndex={items.findIndex(
           ({ position }) => position === openedPosition
         )}
+        getGroup={hasHours ? getAirHour : undefined}
+        renderHeading={(hour) => (
+          <HourHeading hour={hour} isNow={hour === getHour(now)} />
+        )}
         renderItem={(track) => (
           <TrackRow
             position={track.position}
@@ -102,6 +122,11 @@ export const YearList = ({ year }: { year: string }) => {
             score={getScore(track)}
             isScoreFirst={["times", "streak", "yearsAway"].includes(sortType)}
             isSelected={track.position === openedPosition}
+            isPlaying={
+              year === YEARS[0] &&
+              track.position === playing?.position &&
+              !playing.isOver
+            }
             onClick={() => openSong(year, track.position)}
             onSubtitleClick={() => openArtist(track.artist)}
           />
