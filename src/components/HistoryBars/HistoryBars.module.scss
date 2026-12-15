@@ -1,0 +1,12 @@
+.bars {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--color);
+  fill-opacity: 0.5;
+}
+
+.mark {
+  fill: var(--mark);
+  fill-opacity: 1;
+}

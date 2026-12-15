@@ -13,3 +13,6 @@ export const YEARS = Array.from(
   { length: getLatestYear() - FIRST_YEAR + 1 },
   (_, index) => String(FIRST_YEAR + index)
 ).reverse();
+
+/** Charts go from old to new */
+export const CHART_YEARS = [...YEARS].reverse();
