@@ -109,6 +109,7 @@ export const SongList = () => {
         <ListBar
           title={t("All songs since {year}", { year: YEARS[YEARS.length - 1] })}
           summary={!isFetching && formatAmount(items.length, "song")}
+          footer={<ArtistTags />}
         >
           <SortSelect options={SONG_SORT} />
           {songs.length > 0 && (
@@ -122,7 +123,6 @@ export const SongList = () => {
               />
             </FilterRow>
           )}
-          <ArtistTags />
         </ListBar>
       </ListPage>
 

@@ -1,16 +1,29 @@
 @use "@css/mixins" as *;
 
-// The list and the panel scroll, the dial always stays on screen
+// The list and the panel scroll, the dial stays on screen when there is room
 .container {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  overflow: hidden;
 }
 
 .band {
   flex: none;
   background-color: var(--band);
   color: var(--band-color);
+
+  @include compact {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    transition: transform var(--menu-speed);
+  }
+
+  @include menus-hidden {
+    transform: translateY(-100%);
+  }
 }
 
 .top {

@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Select } from "@components/Select";
+import { useMenuHeight } from "@utils/menus";
 import { SMALLEST_FIRST, type SortKey } from "@utils/sortBy";
 import type { SortOptions } from "@utils/sortOptions";
 import { t } from "@utils/translate";
@@ -11,17 +12,23 @@ type ListBarProps = {
   title: string;
   summary?: ReactNode;
   children?: ReactNode;
+  /** Below the controls */
+  footer?: ReactNode;
 };
 
 /** The title and controls above a list */
-export const ListBar = ({ title, summary, children }: ListBarProps) => {
+export const ListBar = ({ title, summary, children, footer }: ListBarProps) => {
+  const ref = useRef<HTMLElement>(null);
+  useMenuHeight(ref, "--bar-height");
+
   return (
-    <header className={styles.bar}>
+    <header ref={ref} className={styles.bar} data-menu>
       <div className={styles.title}>
         <h1>{title}</h1>
         <p aria-live="polite">{summary}</p>
       </div>
-      {children}
+      {children && <div className={styles.controls}>{children}</div>}
+      {footer}
     </header>
   );
 };

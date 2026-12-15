@@ -222,10 +222,12 @@ $years-width: 1288px; // 46px for a year
 
 // Nothing to draw, so save the space on a phone
 .empty {
-  @media screen and (max-width: 767px) {
+  @include compact {
     flex-direction: row;
 
     .side {
+      width: auto;
+      padding-top: 0;
       padding-right: 0.625rem;
 
       > p {

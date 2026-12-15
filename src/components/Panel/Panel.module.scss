@@ -6,8 +6,9 @@
   z-index: 2;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.25rem 1rem 1.5rem;
+  padding: calc(var(--menu-space) + 0.25rem) 1rem 1.5rem;
   background-color: var(--background);
+  @include menu-space;
 
   @include breakpoint(lg) {
     position: static;

@@ -42,3 +42,43 @@ $breakpoints: (
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// A phone, also on its side. The menus are on top of what scrolls, see menus.ts
+@mixin compact {
+  @media screen and (max-width: 767px),
+    screen and (max-width: 991px) and (max-height: 500px) {
+    @content;
+  }
+}
+
+// Everything that is not compact
+@mixin roomy {
+  @media screen and (min-width: 992px),
+    screen and (min-width: 768px) and (min-height: 501px) {
+    @content;
+  }
+}
+
+@mixin menus-hidden {
+  @include compact {
+    :global([data-menus-hidden]) & {
+      @content;
+    }
+  }
+}
+
+// For an element that scrolls below the menus
+@mixin menu-space($bar: null) {
+  --menu-space: 0px;
+
+  @include compact {
+    @if $bar {
+      --menu-space: calc(var(--band-height, 0px) + var(#{$bar}, 0px));
+    } @else {
+      --menu-space: var(--band-height, 0px);
+    }
+    scroll-padding-top: var(--menu-space);
+    // Other menus change the space, which is not scrolling
+    overflow-anchor: none;
+  }
+}

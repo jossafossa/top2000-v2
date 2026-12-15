@@ -135,6 +135,7 @@ export const YearList = ({ year }: { year: string }) => {
         <ListBar
           title={t("Top 2000 from {year}", { year })}
           summary={!isLoading && formatAmount(items.length, "song")}
+          footer={<ArtistTags />}
         >
           <CompareSelect />
           <SortSelect options={YEAR_SORT} />
@@ -149,7 +150,6 @@ export const YearList = ({ year }: { year: string }) => {
               />
             </FilterRow>
           )}
-          <ArtistTags />
         </ListBar>
       </ListPage>
 

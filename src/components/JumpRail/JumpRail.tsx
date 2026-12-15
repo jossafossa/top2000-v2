@@ -6,8 +6,9 @@ const MOST_MARKS = 11;
 
 type JumpRailProps = {
   amount: number;
-  firstRow: number;
-  rowsInView: number;
+  /** What is on screen */
+  firstItem: number;
+  lastItem: number;
   onJump: (index: number) => void;
 };
 
@@ -26,15 +27,15 @@ const getMarks = (amount: number) => {
 /** Jumps to a place in a long list */
 export const JumpRail = ({
   amount,
-  firstRow,
-  rowsInView,
+  firstItem,
+  lastItem,
   onJump,
 }: JumpRailProps) => {
   const marks = getMarks(amount);
-  const isAtEnd = firstRow + rowsInView >= amount;
+  const isAtEnd = lastItem >= amount - 1;
   const current = isAtEnd
     ? amount
-    : marks.findLast((mark) => mark <= firstRow + 1);
+    : marks.findLast((mark) => mark <= firstItem + 1);
 
   return (
     <nav className={styles.rail} aria-label={t("Jump to position")}>

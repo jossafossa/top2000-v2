@@ -4,8 +4,17 @@
   flex: 0 0 40px;
   display: flex;
   flex-direction: column;
-  padding-block: 0.375rem;
+  padding-block: calc(var(--menu-space) + 0.375rem) 0.375rem;
   border-left: 1px solid var(--line);
+  @include menu-space("--bar-height");
+
+  @include compact {
+    transition: padding-top var(--menu-speed);
+  }
+
+  @include menus-hidden {
+    padding-top: 0.375rem;
+  }
 
   @include breakpoint(md) {
     flex-basis: 52px;

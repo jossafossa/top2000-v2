@@ -1,20 +1,20 @@
 import type { ReactNode, RefObject } from "react";
-import type { ListRow } from "@utils/groupRows";
+import {
+  HEADING_HEIGHT,
+  ROW_HEIGHT,
+  type ListLayout,
+} from "@utils/getListLayout";
 import styles from "./VirtualList.module.scss";
 
-/** Height of a row, in px */
-export const ROW_HEIGHT = 52;
-/** Extra rows rendered above and below the visible part */
+/** Extra rows rendered above and below the visible part, also below the menus */
 const MARGIN_ROWS = 10;
 
 type VirtualListProps<T> = {
   scrollRef: RefObject<HTMLDivElement>;
-  rows: ListRow<T>[];
-  /** Without the headings */
-  amount: number;
-  /** What is on screen, from useVisibleRows */
-  firstRow: number;
-  rowsInView: number;
+  layout: ListLayout<T>;
+  /** What is on screen, from useVisibleItems */
+  firstItem: number;
+  lastItem: number;
   renderItem: (item: T) => ReactNode;
   renderHeading?: (group: number) => ReactNode;
   isLoading: boolean;
@@ -24,53 +24,52 @@ type VirtualListProps<T> = {
 /** A scrolling list that only renders the rows that are on screen */
 export const VirtualList = <T,>({
   scrollRef,
-  rows,
-  amount,
-  firstRow,
-  rowsInView,
+  layout: { groups, tops, height },
+  firstItem,
+  lastItem,
   renderItem,
   renderHeading,
   isLoading,
   children,
 }: VirtualListProps<T>) => {
-  const start = Math.max(0, firstRow - MARGIN_ROWS);
-  const end = firstRow + rowsInView + MARGIN_ROWS;
-  const heading = rows
-    .slice(0, firstRow + 1)
-    .findLast((row) => row.type === "heading");
+  const start = Math.max(0, firstItem - MARGIN_ROWS);
+  const end = lastItem + MARGIN_ROWS;
 
   return (
     <div className={styles.container} ref={scrollRef} aria-busy={isLoading}>
       {children}
-      {heading && (
-        // Stays on top of the first row, until the next heading gets there
-        <div
-          className={styles.sticky}
-          style={{ height: ROW_HEIGHT, marginBottom: -ROW_HEIGHT }}
-          aria-hidden
-        >
-          {renderHeading?.(heading.group)}
-        </div>
-      )}
-      <ol style={{ height: rows.length * ROW_HEIGHT }}>
-        {rows.slice(start, end).map((row, offset) => {
-          const style = {
-            top: (start + offset) * ROW_HEIGHT,
-            height: ROW_HEIGHT,
-          };
+      <ol style={{ height }}>
+        {groups.map(({ group, items, firstIndex, ...box }, groupIndex) => {
+          const isOnScreen =
+            firstIndex <= end && firstIndex + items.length > start;
+          if (!isOnScreen) return null;
 
-          return row.type === "heading" ? (
-            <li key={start + offset} role="presentation" style={style}>
-              {renderHeading?.(row.group)}
-            </li>
-          ) : (
-            <li
-              key={start + offset}
-              aria-setsize={amount}
-              aria-posinset={row.index + 1}
-              style={style}
-            >
-              {renderItem(row.item)}
+          const firstRendered = Math.max(0, start - firstIndex);
+          return (
+            <li key={groupIndex} className={styles.group} style={box}>
+              {group !== undefined && (
+                <div className={styles.heading} style={{ height: HEADING_HEIGHT }}>
+                  {renderHeading?.(group)}
+                </div>
+              )}
+              <ol>
+                {items
+                  .slice(firstRendered, end - firstIndex + 1)
+                  .map((item, offset) => {
+                    const index = firstIndex + firstRendered + offset;
+                    return (
+                      <li
+                        key={index}
+                        className={styles.row}
+                        aria-setsize={tops.length}
+                        aria-posinset={index + 1}
+                        style={{ top: tops[index] - box.top, height: ROW_HEIGHT }}
+                      >
+                        {renderItem(item)}
+                      </li>
+                    );
+                  })}
+              </ol>
             </li>
           );
         })}

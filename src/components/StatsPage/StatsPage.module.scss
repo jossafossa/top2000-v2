@@ -14,13 +14,15 @@
   align-content: start;
   gap: 1.75rem 2.25rem;
   overflow-y: auto;
-  padding: 1.25rem 1rem 2rem;
+  padding: calc(var(--menu-space) + 1.25rem) 1rem 2rem;
+  @include menu-space("--bar-height");
 
   @include breakpoint(md) {
-    padding: 1.5rem 1.5rem 2.5rem;
+    padding: calc(var(--menu-space) + 1.5rem) 1.5rem 2.5rem;
   }
 }
 
 .message {
-  padding: 2.5rem 1.5rem;
+  padding: calc(var(--menu-space) + 2.5rem) 1.5rem 2.5rem;
+  @include menu-space;
 }

@@ -1,8 +1,9 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { JumpRail } from "@components/JumpRail";
 import { Spinner } from "@components/Spinner";
-import { ROW_HEIGHT, useVisibleRows, VirtualList } from "@components/VirtualList";
-import { groupRows } from "@utils/groupRows";
+import { useVisibleItems, VirtualList } from "@components/VirtualList";
+import { getListLayout, ROW_HEIGHT } from "@utils/getListLayout";
+import { getMenuSpace } from "@utils/menus";
 import { onScrollToOpened } from "@utils/scrollToOpened";
 import { t } from "@utils/translate";
 import { useListParams } from "@utils/useListParams";
@@ -49,30 +50,21 @@ export const ListPage = <T,>({
     openedArtist,
   } = useListParams();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const visibleRows = useVisibleRows(scrollRef);
-
-  const rows = useMemo(() => groupRows(items, getGroup), [items, getGroup]);
-  /** The row of every item */
-  const rowOfItem = useMemo(
-    () => rows.flatMap((row, index) => (row.type === "item" ? index : [])),
-    [rows]
+  const layout = useMemo(
+    () => getListLayout(items, getGroup),
+    [items, getGroup]
   );
-  const countItemsAbove = (row: number) =>
-    getGroup ? rowOfItem.filter((itemRow) => itemRow < row).length : row;
+  const visibleItems = useVisibleItems(scrollRef, layout);
 
-  /** The heading that sticks to the top is on the first row */
-  const coveredRows = getGroup ? 1 : 0;
-  const coveredRowsRef = useRef(coveredRows);
-
-  const openedRow = rowOfItem[openedIndex] ?? -1;
-  const openedRowRef = useRef(openedRow);
+  const latest = useRef({ layout, openedIndex });
   useLayoutEffect(() => {
-    openedRowRef.current = openedRow;
-    coveredRowsRef.current = coveredRows;
+    latest.current = { layout, openedIndex };
   });
 
-  const scrollToRow = (row: number) =>
-    scrollRef.current?.scrollTo(0, Math.max(0, row) * ROW_HEIGHT);
+  const scrollToItem = (index: number) => {
+    const { tops, covered } = latest.current.layout;
+    scrollRef.current?.scrollTo(0, (tops[Math.max(0, index)] ?? 0) - covered);
+  };
 
   // Another list starts at the top
   useLayoutEffect(() => {
@@ -88,15 +80,14 @@ export const ListPage = <T,>({
 
   // Another year follows the song that is open
   useLayoutEffect(() => {
-    scrollToRow(openedRowRef.current - ROWS_ABOVE);
+    scrollToItem(latest.current.openedIndex - ROWS_ABOVE);
   }, [selectedYear, isLoading]);
 
   useLayoutEffect(
     () =>
       onScrollToOpened(() => {
-        if (openedRowRef.current !== -1) {
-          scrollToRow(openedRowRef.current - ROWS_ABOVE);
-        }
+        const { openedIndex } = latest.current;
+        if (openedIndex !== -1) scrollToItem(openedIndex - ROWS_ABOVE);
       }),
     []
   );
@@ -104,21 +95,20 @@ export const ListPage = <T,>({
   // Going to the previous or next one keeps it on screen
   useLayoutEffect(() => {
     const element = scrollRef.current;
-    if (!element || openedRowRef.current === -1) return;
+    const { layout, openedIndex } = latest.current;
+    if (!element || openedIndex === -1) return;
 
-    const top = openedRowRef.current * ROW_HEIGHT;
-    const highest = top + ROW_HEIGHT - element.clientHeight;
-    const distance = Math.max(element.scrollTop - top, highest - element.scrollTop);
-    if (distance > element.clientHeight) {
-      scrollToRow(openedRowRef.current - ROWS_ABOVE);
-      return;
-    }
-    const lowest = top - coveredRowsRef.current * ROW_HEIGHT;
-    if (element.scrollTop > lowest) element.scrollTo(0, lowest);
-    if (element.scrollTop < highest) element.scrollTo(0, highest);
+    const { scrollTop, clientHeight } = element;
+    const top = layout.tops[openedIndex];
+    const highest = top - layout.covered;
+    const lowest = top + ROW_HEIGHT + getMenuSpace(element) - clientHeight;
+
+    const distance = Math.max(scrollTop - highest, lowest - scrollTop);
+    if (distance > clientHeight) scrollToItem(openedIndex - ROWS_ABOVE);
+    else if (scrollTop > highest) element.scrollTo(0, highest);
+    else if (scrollTop < lowest) element.scrollTo(0, lowest);
   }, [openedSong, openedArtist]);
 
-  const firstItem = countItemsAbove(visibleRows.firstRow + coveredRows);
   const message = getMessage({ hasFailed, searchQuery });
 
   return (
@@ -128,12 +118,11 @@ export const ListPage = <T,>({
       <div className={styles.content}>
         <VirtualList
           scrollRef={scrollRef}
-          rows={rows}
-          amount={items.length}
+          layout={layout}
           renderItem={renderItem}
           renderHeading={renderHeading}
           isLoading={isLoading}
-          {...visibleRows}
+          {...visibleItems}
         >
           {items.length === 0 && (
             <div className={styles.message}>
@@ -145,12 +134,8 @@ export const ListPage = <T,>({
         {items.length > RAIL_FROM && !searchQuery && (
           <JumpRail
             amount={items.length}
-            onJump={(index) => scrollToRow(rowOfItem[index] - coveredRows)}
-            firstRow={firstItem}
-            rowsInView={
-              countItemsAbove(visibleRows.firstRow + visibleRows.rowsInView) -
-              firstItem
-            }
+            onJump={scrollToItem}
+            {...visibleItems}
           />
         )}
       </div>

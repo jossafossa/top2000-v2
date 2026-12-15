@@ -1,3 +1,5 @@
+@use "@css/mixins" as *;
+
 .container {
   flex: 1;
   min-width: 0;
@@ -5,21 +7,39 @@
   overscroll-behavior: contain;
   // Keeps the layers of a row below the artist picker
   isolation: isolate;
+  @include menu-space("--bar-height");
+
+  // Not a padding: browsers don't agree if something sticks below that
+  &::before {
+    content: "";
+    display: block;
+    height: var(--menu-space);
+  }
 
   > ol {
     position: relative;
   }
+}
 
-  > .sticky {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background-color: var(--background);
+.group,
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+// The next heading pushes it away
+.heading {
+  position: sticky;
+  top: var(--menu-space);
+  z-index: 2;
+  background-color: var(--background);
+
+  @include compact {
+    transition: top var(--menu-speed);
   }
 
-  li {
-    position: absolute;
-    left: 0;
-    right: 0;
+  @include menus-hidden {
+    top: 0;
   }
 }

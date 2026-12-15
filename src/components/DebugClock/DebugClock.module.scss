@@ -3,7 +3,7 @@
 .settings,
 .reminder {
   position: fixed;
-  bottom: 1rem;
+  bottom: 4rem; // Above what is playing
   left: 1rem;
   z-index: 10;
   border: 1px solid var(--band-line);

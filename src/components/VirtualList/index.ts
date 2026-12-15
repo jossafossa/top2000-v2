@@ -1,2 +1,2 @@
 export * from "./VirtualList";
-export * from "./useVisibleRows";
+export * from "./useVisibleItems";
