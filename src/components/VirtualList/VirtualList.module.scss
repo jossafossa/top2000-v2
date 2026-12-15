@@ -31,15 +31,11 @@
 // The next heading pushes it away
 .heading {
   position: sticky;
-  top: var(--menu-space);
+  top: 0;
   z-index: 2;
   background-color: var(--background);
 
   @include compact {
-    transition: top var(--menu-speed);
-  }
-
-  @include menus-hidden {
-    top: 0;
+    top: calc(var(--menu-space) - var(--menu-offset, 0px));
   }
 }

@@ -15,13 +15,7 @@
   @include compact {
     position: absolute;
     inset: var(--band-height, 0px) 0 auto;
-    transition: transform var(--menu-speed);
-  }
-
-  @include menus-hidden {
-    transform: translateY(
-      calc(-1 * (var(--band-height, 0px) + var(--bar-height, 0px)))
-    );
+    transform: translateY(calc(-1 * var(--menu-offset, 0px)));
   }
 
   @include breakpoint(md) {

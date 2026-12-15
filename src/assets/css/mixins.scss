@@ -59,14 +59,6 @@ $breakpoints: (
   }
 }
 
-@mixin menus-hidden {
-  @include compact {
-    :global([data-menus-hidden]) & {
-      @content;
-    }
-  }
-}
-
 // For an element that scrolls below the menus
 @mixin menu-space($bar: null) {
   --menu-space: 0px;

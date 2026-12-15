@@ -18,11 +18,7 @@
     position: absolute;
     inset: 0 0 auto;
     z-index: 3;
-    transition: transform var(--menu-speed);
-  }
-
-  @include menus-hidden {
-    transform: translateY(-100%);
+    transform: translateY(calc(-1 * var(--menu-offset, 0px)));
   }
 }
 

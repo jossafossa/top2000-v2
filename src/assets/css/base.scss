@@ -24,12 +24,6 @@
   --band-muted: #a5c4b7;
   --band-line: #2c5c50;
   --band-bar: #5e9583;
-
-  --menu-speed: 0.2s ease-out;
-
-  @media (prefers-reduced-motion: reduce) {
-    --menu-speed: 0s;
-  }
 }
 
 body {

@@ -1,13 +1,10 @@
 import { useEffect, useLayoutEffect, type RefObject } from "react";
 
 /*
- * On a small screen the menus are on top of what scrolls. They slide away when
- * scrolling down, and come back when scrolling up. The styles are in the mixins
- * "compact" and "menus-hidden".
+ * On a small screen the menus are on top of what scrolls. They move along with
+ * it, as if they are part of it: away when scrolling down, and back when
+ * scrolling up, from any place. The styles use --menu-offset.
  */
-
-/** Less than this is not a deliberate scroll */
-const SMALLEST_MOVE = 6;
 
 /** Space at the top of a scrolling element for the menus. NaN without menus */
 const getSpace = (element: Element) =>
@@ -16,15 +13,18 @@ const getSpace = (element: Element) =>
 /** The same, but 0 on a large screen */
 export const getMenuSpace = (element: Element) => getSpace(element) || 0;
 
-const setHidden = (isHidden: boolean) => {
-  document.documentElement.toggleAttribute("data-menus-hidden", isHidden);
+/** How far the menus are scrolled away, in px */
+let offset = 0;
+
+const setOffset = (newOffset: number) => {
+  if (newOffset === offset) return;
+  offset = newOffset;
+  document.documentElement.style.setProperty("--menu-offset", `${offset}px`);
 };
 
 /** Pass what is on screen: the menus come back when that changes */
-export const useHidingMenus = (content: string) => {
-  useLayoutEffect(() => {
-    setHidden(false);
-  }, [content]);
+export const useScrollingMenus = (content: string) => {
+  useLayoutEffect(() => setOffset(0), [content]);
 
   useEffect(() => {
     const positions = new WeakMap<Element, number>();
@@ -34,29 +34,28 @@ export const useHidingMenus = (content: string) => {
       const space = getSpace(target);
       if (Number.isNaN(space)) return;
 
-      const { scrollTop, clientHeight, scrollHeight } = target;
-      const move = scrollTop - (positions.get(target) ?? 0);
+      const { clientHeight, scrollHeight } = target;
+      // Safari goes past both ends and bounces back
+      const position = Math.min(
+        Math.max(0, target.scrollTop),
+        scrollHeight - clientHeight
+      );
+      const move = position - (positions.get(target) ?? 0);
+      positions.set(target, position);
 
-      // Without the menus there would be an empty space
-      if (scrollTop <= space) {
-        positions.set(target, scrollTop);
-        setHidden(false);
-        return;
-      }
-      if (Math.abs(move) < SMALLEST_MOVE) return;
-      positions.set(target, scrollTop);
-
-      // A jump to another place is not scrolling, nor is the bounce at the end
-      const isJump = Math.abs(move) > clientHeight / 2;
-      const isAtEnd = scrollTop + clientHeight >= scrollHeight - 1;
-      if (isJump || (isAtEnd && move < 0)) return;
-
-      setHidden(move > 0);
+      // Going to another place in the list is not scrolling
+      const isJump = Math.abs(move) > clientHeight;
+      const newOffset = isJump ? offset : offset + move;
+      // Never more than is scrolled, that leaves an empty space at the top
+      setOffset(Math.max(0, Math.min(newOffset, space, position)));
     };
     // Going through the page with the keyboard
     const handleFocus = ({ target }: FocusEvent) => {
-      if (target instanceof Element && target.closest("[data-menu]")) {
-        setHidden(false);
+      if (
+        target instanceof Element &&
+        target.matches("[data-menu] :focus-visible")
+      ) {
+        setOffset(0);
       }
     };
 

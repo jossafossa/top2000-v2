@@ -8,14 +8,14 @@ import { SearchInput } from "@components/SearchInput";
 import { ThemeSwitch } from "@components/ThemeSwitch";
 import { ViewNav } from "@components/ViewNav";
 import { YearDial } from "@components/YearDial";
-import { useHidingMenus, useMenuHeight } from "@utils/menus";
+import { useScrollingMenus, useMenuHeight } from "@utils/menus";
 import { useListParams } from "@utils/useListParams";
 
 function App() {
   const { view, openedSong, openedArtist } = useListParams();
   const bandRef = useRef<HTMLElement>(null);
   useMenuHeight(bandRef, "--band-height");
-  useHidingMenus([view, openedSong, openedArtist].join());
+  useScrollingMenus([view, openedSong, openedArtist].join());
 
   return (
     <div className={styles.container}>
