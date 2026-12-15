@@ -6,7 +6,7 @@ import styles from "./ArtistSelect.module.scss";
 
 type ArtistSelectProps = {
   /** The songs to choose artists from */
-  songs: { artist: string }[];
+  songs: { artists: string[] }[];
 };
 
 /** Filters the list on one or more artists */
@@ -49,7 +49,7 @@ const Options = ({ songs }: ArtistSelectProps) => {
 
   const artists = useMemo(() => {
     const amounts = new Map<string, number>();
-    for (const { artist } of songs) {
+    for (const artist of songs.flatMap(({ artists }) => artists)) {
       amounts.set(artist, (amounts.get(artist) ?? 0) + 1);
     }
 

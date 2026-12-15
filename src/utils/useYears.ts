@@ -25,10 +25,13 @@ export const useYearTracks = () => {
   // A list can spell an artist differently than other years do
   const tracks = useMemo(
     () =>
-      data.map((track) => ({
-        ...track,
-        artist: songsByPosition?.get(track.position)?.artist ?? track.artist,
-      })),
+      data.map((track) => {
+        const { artist, artists } = songsByPosition?.get(track.position) ?? {
+          artist: track.artist,
+          artists: [track.artist],
+        };
+        return { ...track, artist, artists };
+      }),
     [data, songsByPosition]
   );
 

@@ -4,7 +4,7 @@ import type { RankedTrack, Track } from "@assets/Top2000Api";
 const BELOW_LIST = 2001;
 
 export const getRelativePositions = (
-  tracks: Track[],
+  tracks: (Track & Pick<RankedTrack, "artists">)[],
   getComparePosition: ((track: Track) => number | undefined) | undefined
 ): RankedTrack[] =>
   tracks.map((track) => {

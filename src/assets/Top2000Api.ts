@@ -1,6 +1,6 @@
 import { downSize, UNKNOWN_IMAGE } from "@utils/coverImage";
+import { linkArtists } from "@utils/linkArtists";
 import { linkSongs } from "@utils/linkSongs";
-import { unifyArtists } from "@utils/unifyArtists";
 import { isOutdated, readYear, writeYear } from "@utils/yearCache";
 
 /** A song in the list of one year */
@@ -14,6 +14,8 @@ export type Track = {
 };
 
 export type RankedTrack = Track & {
+  /** The artist, and the artists it is a collab of */
+  artists: string[];
   /** Places won or lost compared to another year, when there is one */
   change?: number;
   isNew: boolean;
@@ -25,6 +27,8 @@ export type LinkedSong = Pick<Track, "artist" | "title" | "image"> & {
 };
 
 export type EnhancedTrack = LinkedSong & {
+  /** The artist, and the artists it is a collab of */
+  artists: string[];
   /** Rank by average position */
   position: number;
   totalChange: number;
@@ -130,7 +134,7 @@ export class Top2000Api {
       .sort((a, b) => a.averagePosition - b.averagePosition)
       .map((song, index) => ({ ...song, position: index + 1 }));
 
-    return unifyArtists(songs);
+    return linkArtists(songs);
   }
 
   getStats({ positions }: LinkedSong) {

@@ -51,12 +51,16 @@ export const ArtistPage = () => {
       <SongsPerYearChart songs={artist.songs} />
 
       <div className={styles.songs}>
-        {songs.map(({ title, image, positions, bestPosition, bestYear }) => (
+        {songs.map(({ title, artist: songArtist, image, positions, bestPosition, bestYear }) => (
           <TrackRow
             key={`${bestYear}-${bestPosition}`}
             image={image}
             title={title}
-            subtitle={formatAmount(Object.keys(positions).length, "time") + " in the list"}
+            subtitle={[
+              // Only worth showing for a collab
+              ...(songArtist === artist.artist ? [] : [songArtist]),
+              `${formatAmount(Object.keys(positions).length, "time")} in the list`,
+            ].join(", ")}
             onClick={() => openSong(bestYear, bestPosition)}
           >
             <footer>

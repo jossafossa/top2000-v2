@@ -8,9 +8,11 @@ export const groupByArtist = createSelector(
     const artists = new Map<string, EnhancedTrack[]>();
 
     for (const song of songs) {
-      const artistSongs = artists.get(song.artist);
-      if (artistSongs) artistSongs.push(song);
-      else artists.set(song.artist, [song]);
+      for (const artist of song.artists) {
+        const artistSongs = artists.get(artist);
+        if (artistSongs) artistSongs.push(song);
+        else artists.set(artist, [song]);
+      }
     }
 
     return Array.from(artists, ([artist, artistSongs]) => ({
