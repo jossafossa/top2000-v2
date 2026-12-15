@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import styles from "./LazyScroller.module.scss";
 import classNames from "classnames";
 import { Spinner } from "@components/Spinner";
+
+/** Extra rows rendered above and below the visible part */
+const MARGIN_ROWS = 20;
 
 export function LazyScroller<T>({
   height,
@@ -17,56 +20,39 @@ export function LazyScroller<T>({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollPosition, setScrollPosition] = useState(0);
 
-  useEffect(() => {
-    const refCurrent = scrollRef.current;
-    if (refCurrent) {
-      refCurrent.addEventListener("scroll", handleScroll);
-    }
-    return () => {
-      if (refCurrent) {
-        refCurrent.removeEventListener("scroll", handleScroll);
-      }
-    };
-  }, []);
-
-  if (!items) {
-    return null;
-  }
-
-  const handleScroll = () => {
-    if (scrollRef.current) {
-      setScrollPosition(scrollRef.current.scrollTop);
-    }
-  };
-  const inView = (position: number) => {
-    const marginPositions = 20;
-    const viewHeight = scrollRef.current?.clientHeight || 0;
-
-    return (
-      position * height > scrollPosition - marginPositions * height &&
-      position * height < scrollPosition + viewHeight + marginPositions * height
-    );
-  };
+  const viewHeight = scrollRef.current?.clientHeight ?? 0;
+  const start = Math.max(
+    0,
+    Math.floor(scrollPosition / height) - MARGIN_ROWS + 1
+  );
+  const end = Math.ceil((scrollPosition + viewHeight) / height) + MARGIN_ROWS;
 
   return (
     <div className={styles.container}>
       <div className={classNames(styles.loader, isLoading && styles.active)}>
         <Spinner />
       </div>
-      <div className={styles.scroll} ref={scrollRef}>
+      <div
+        className={styles.scroll}
+        ref={scrollRef}
+        onScroll={({ currentTarget }) =>
+          setScrollPosition(currentTarget.scrollTop)
+        }
+      >
         <div className={styles.inner} style={{ height: items.length * height }}>
-          {items.map(
-            (item, index) =>
-              inView(index) && (
-                <div
-                  className={styles.track}
-                  key={index}
-                  style={{ top: `${index * height}px` }}
-                >
-                  {renderItem(item, index)}
-                </div>
-              )
-          )}
+          {items.slice(start, end).map((item, offset) => {
+            const index = start + offset;
+
+            return (
+              <div
+                className={styles.track}
+                key={index}
+                style={{ top: `${index * height}px` }}
+              >
+                {renderItem(item, index)}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
