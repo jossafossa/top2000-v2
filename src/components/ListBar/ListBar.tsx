@@ -22,14 +22,16 @@ export const ListBar = ({ title, summary, children, footer }: ListBarProps) => {
   useMenuHeight(ref, "--bar-height");
 
   return (
-    <header ref={ref} className={styles.bar} data-menu>
-      <div className={styles.title}>
-        <h1>{title}</h1>
-        <p aria-live="polite">{summary}</p>
-      </div>
-      {children && <div className={styles.controls}>{children}</div>}
-      {footer}
-    </header>
+    <div className={styles.track}>
+      <header ref={ref} className={styles.bar} data-menu>
+        <div className={styles.title}>
+          <h1>{title}</h1>
+          <p aria-live="polite">{summary}</p>
+        </div>
+        {children && <div className={styles.controls}>{children}</div>}
+        {footer}
+      </header>
+    </div>
   );
 };
 

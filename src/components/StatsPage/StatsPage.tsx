@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import type {
   Artist,
   EnhancedTrack,
@@ -18,6 +18,7 @@ import {
 } from "@utils/getScore";
 import { getYearTracks } from "@utils/getYearTracks";
 import { groupByArtist } from "@utils/groupByArtist";
+import { getScroller } from "@utils/menus";
 import { filterByShow, SONG_SHOW, YEAR_SHOW } from "@utils/showOptions";
 import { sortBy } from "@utils/sortBy";
 import {
@@ -190,9 +191,20 @@ const AllTimeStats = ({ songs }: { songs: EnhancedTrack[] }) => {
 const getTop = <T extends RankedTrack | EnhancedTrack>(songs: T[], stat: Stat) =>
   sortBy(songs, stat.sort, !stat.isReversed).slice(0, AMOUNT);
 
-const Cards = ({ children }: { children: ReactNode }) => (
-  <div className={styles.cards}>{children}</div>
-);
+const Cards = ({ children }: { children: ReactNode }) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The list before it can have scrolled the same element
+  useLayoutEffect(() => {
+    if (ref.current) getScroller(ref.current).scrollTo(0, 0);
+  }, []);
+
+  return (
+    <div ref={ref} className={styles.cards}>
+      {children}
+    </div>
+  );
+};
 
 type ArtistSectionsProps = {
   stats: Stat[];

@@ -1,8 +1,11 @@
+@use "@css/mixins" as *;
+
 .page {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  @include menu-page;
 }
 
 .content {

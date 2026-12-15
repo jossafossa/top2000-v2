@@ -1,25 +1,50 @@
 @use "@css/mixins" as *;
 
-// The list and the panel scroll, the dial stays on screen when there is room
 .container {
-  position: relative;
   display: flex;
   flex-direction: column;
   height: 100dvh;
   overflow: hidden;
 }
 
-.band {
-  flex: none;
-  background-color: var(--band);
-  color: var(--band-color);
+// The list and the panel scroll, the dial stays on screen when there is room.
+// On a small screen this scrolls everything
+.scroller {
+  flex: 1;
+  min-height: 0;
 
   @include compact {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 3;
-    transform: translateY(calc(-1 * var(--menu-offset, 0px)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: var(--menu-space);
+    // Other menus change the space, which is not scrolling
+    overflow-anchor: none;
+    // For what is as high as the screen
+    container-type: size;
   }
+}
+
+.page {
+  @include compact {
+    position: relative;
+    min-height: 100%;
+  }
+
+  @include roomy {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+.track {
+  flex: none;
+  @include menu-track(var(--band-height, 0px));
+}
+
+.band {
+  background-color: var(--band);
+  color: var(--band-color);
 }
 
 .top {
@@ -74,4 +99,8 @@
   flex: 1;
   display: flex;
   min-height: 0;
+
+  @include compact {
+    padding-top: var(--band-height, 0px);
+  }
 }

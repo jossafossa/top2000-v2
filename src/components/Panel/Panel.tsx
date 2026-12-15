@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { getScroller } from "@utils/menus";
 import { t } from "@utils/translate";
 import { useShortcuts } from "@utils/useShortcuts";
 import styles from "./Panel.module.scss";
@@ -25,8 +26,8 @@ export const Panel = ({
 
   useShortcuts({ Escape: onClose });
 
-  useEffect(() => {
-    ref.current?.scrollTo(0, 0);
+  useLayoutEffect(() => {
+    if (ref.current) getScroller(ref.current).scrollTo(0, 0);
   }, [contentKey]);
 
   return (

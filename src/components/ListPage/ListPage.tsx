@@ -1,9 +1,9 @@
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { JumpRail } from "@components/JumpRail";
 import { Spinner } from "@components/Spinner";
-import { useVisibleItems, VirtualList } from "@components/VirtualList";
+import { useListScroll, VirtualList } from "@components/VirtualList";
 import { getListLayout, ROW_HEIGHT } from "@utils/getListLayout";
-import { getMenuSpace } from "@utils/menus";
+import { getMenuSpace, getScroller } from "@utils/menus";
 import { onScrollToOpened } from "@utils/scrollToOpened";
 import { t } from "@utils/translate";
 import { useListParams } from "@utils/useListParams";
@@ -54,22 +54,26 @@ export const ListPage = <T,>({
     () => getListLayout(items, getGroup),
     [items, getGroup]
   );
-  const visibleItems = useVisibleItems(scrollRef, layout);
+  const { scroll, visibleItems } = useListScroll(scrollRef, layout);
 
   const latest = useRef({ layout, openedIndex });
   useLayoutEffect(() => {
     latest.current = { layout, openedIndex };
   });
 
-  const scrollToItem = (index: number) => {
-    const { tops, covered } = latest.current.layout;
-    scrollRef.current?.scrollTo(0, (tops[Math.max(0, index)] ?? 0) - covered);
-  };
+  const scrollToItem = useCallback(
+    (index: number) => {
+      const { tops, covered } = latest.current.layout;
+      scroll.scrollTo((tops[Math.max(0, index)] ?? 0) - covered);
+    },
+    [scroll]
+  );
 
   // Another list starts at the top
   useLayoutEffect(() => {
-    scrollRef.current?.scrollTo(0, 0);
+    scroll.scrollTo(0);
   }, [
+    scroll,
     compareYear,
     sortType,
     sortDirection,
@@ -81,7 +85,7 @@ export const ListPage = <T,>({
   // Another year follows the song that is open
   useLayoutEffect(() => {
     scrollToItem(latest.current.openedIndex - ROWS_ABOVE);
-  }, [selectedYear, isLoading]);
+  }, [scrollToItem, selectedYear, isLoading]);
 
   useLayoutEffect(
     () =>
@@ -89,7 +93,7 @@ export const ListPage = <T,>({
         const { openedIndex } = latest.current;
         if (openedIndex !== -1) scrollToItem(openedIndex - ROWS_ABOVE);
       }),
-    []
+    [scrollToItem]
   );
 
   // Going to the previous or next one keeps it on screen
@@ -98,16 +102,18 @@ export const ListPage = <T,>({
     const { layout, openedIndex } = latest.current;
     if (!element || openedIndex === -1) return;
 
-    const { scrollTop, clientHeight } = element;
+    const scroller = getScroller(element);
+    const { clientHeight } = scroller;
+    const scrollTop = scroll.getPosition();
     const top = layout.tops[openedIndex];
     const highest = top - layout.covered;
-    const lowest = top + ROW_HEIGHT + getMenuSpace(element) - clientHeight;
+    const lowest = top + ROW_HEIGHT + getMenuSpace(scroller) - clientHeight;
 
     const distance = Math.max(scrollTop - highest, lowest - scrollTop);
     if (distance > clientHeight) scrollToItem(openedIndex - ROWS_ABOVE);
-    else if (scrollTop > highest) element.scrollTo(0, highest);
-    else if (scrollTop < lowest) element.scrollTo(0, lowest);
-  }, [openedSong, openedArtist]);
+    else if (scrollTop > highest) scroll.scrollTo(highest);
+    else if (scrollTop < lowest) scroll.scrollTo(lowest);
+  }, [scroll, scrollToItem, openedSong, openedArtist]);
 
   const message = getMessage({ hasFailed, searchQuery });
 

@@ -24,6 +24,9 @@
   --band-muted: #a5c4b7;
   --band-line: #2c5c50;
   --band-bar: #5e9583;
+
+  // On a small screen, see menus.ts
+  --menu-space: calc(var(--band-height, 0px) + var(--bar-height, 0px));
 }
 
 body {

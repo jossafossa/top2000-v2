@@ -3,17 +3,12 @@
 .container {
   flex: 1;
   min-width: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   // Keeps the layers of a row below the artist picker
   isolation: isolate;
-  @include menu-space("--bar-height");
 
-  // Not a padding: browsers don't agree if something sticks below that
-  &::before {
-    content: "";
-    display: block;
-    height: var(--menu-space);
+  @include roomy {
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   > ol {
@@ -28,14 +23,38 @@
   right: 0;
 }
 
-// The next heading pushes it away
+.group {
+  // Not hidden, nothing sticks in that
+  overflow: clip;
+}
+
+// The heading of a group sticks to the top of the screen, or to the menus when
+// those are lower. One element can't stick to both, so there are two.
+// The track ends where the outer one can't go lower: below the menus
+.track {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  @include compact {
+    bottom: min(0px, var(--top) - var(--menu-top, #{$far-away}));
+  }
+}
+
+// As high as the group
+.belowMenus {
+  height: 100%;
+
+  @include compact {
+    position: sticky;
+    top: var(--menu-space);
+    height: calc(100% - max(0px, var(--menu-top, #{$far-away}) - var(--top)));
+  }
+}
+
 .heading {
   position: sticky;
   top: 0;
-  z-index: 2;
   background-color: var(--background);
-
-  @include compact {
-    top: calc(var(--menu-space) - var(--menu-offset, 0px));
-  }
 }

@@ -5,6 +5,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  @include menu-page;
 }
 
 .cards {
@@ -13,16 +14,17 @@
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   align-content: start;
   gap: 1.75rem 2.25rem;
-  overflow-y: auto;
-  padding: calc(var(--menu-space) + 1.25rem) 1rem 2rem;
-  @include menu-space("--bar-height");
+  padding: 1.25rem 1rem 2rem;
+
+  @include roomy {
+    overflow-y: auto;
+  }
 
   @include breakpoint(md) {
-    padding: calc(var(--menu-space) + 1.5rem) 1.5rem 2.5rem;
+    padding: 1.5rem 1.5rem 2.5rem;
   }
 }
 
 .message {
-  padding: calc(var(--menu-space) + 2.5rem) 1.5rem 2.5rem;
-  @include menu-space;
+  padding: 2.5rem 1.5rem 2.5rem;
 }

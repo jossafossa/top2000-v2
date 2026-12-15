@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import {
   HEADING_HEIGHT,
   ROW_HEIGHT,
@@ -12,7 +12,7 @@ const MARGIN_ROWS = 10;
 type VirtualListProps<T> = {
   scrollRef: RefObject<HTMLDivElement>;
   layout: ListLayout<T>;
-  /** What is on screen, from useVisibleItems */
+  /** What is on screen, from useListScroll */
   firstItem: number;
   lastItem: number;
   renderItem: (item: T) => ReactNode;
@@ -48,8 +48,18 @@ export const VirtualList = <T,>({
           return (
             <li key={groupIndex} className={styles.group} style={box}>
               {group !== undefined && (
-                <div className={styles.heading} style={{ height: HEADING_HEIGHT }}>
-                  {renderHeading?.(group)}
+                <div
+                  className={styles.track}
+                  style={{ "--top": `${box.top}px` } as CSSProperties}
+                >
+                  <div className={styles.belowMenus}>
+                    <div
+                      className={styles.heading}
+                      style={{ height: HEADING_HEIGHT }}
+                    >
+                      {renderHeading?.(group)}
+                    </div>
+                  </div>
                 </div>
               )}
               <ol>

@@ -1,9 +1,13 @@
 @use "@css/mixins" as *;
 
-.bar {
+.track {
   position: relative;
   z-index: 1;
   flex: none;
+  @include menu-track(var(--menu-space));
+}
+
+.bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -11,12 +15,6 @@
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--line);
   background-color: var(--background);
-
-  @include compact {
-    position: absolute;
-    inset: var(--band-height, 0px) 0 auto;
-    transform: translateY(calc(-1 * var(--menu-offset, 0px)));
-  }
 
   @include breakpoint(md) {
     gap: 0.625rem 1.25rem;

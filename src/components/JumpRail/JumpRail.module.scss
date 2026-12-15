@@ -4,12 +4,13 @@
   flex: 0 0 40px;
   display: flex;
   flex-direction: column;
-  padding-block: calc(var(--menu-space) + 0.375rem) 0.375rem;
+  padding-block: 0.375rem;
   border-left: 1px solid var(--line);
-  @include menu-space("--bar-height");
 
   @include compact {
-    padding-top: calc(var(--menu-space) - var(--menu-offset, 0px) + 0.375rem);
+    position: sticky;
+    top: var(--menu-space);
+    height: calc(100cqh - var(--menu-space));
   }
 
   @include breakpoint(md) {
