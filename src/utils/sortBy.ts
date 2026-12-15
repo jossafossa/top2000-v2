@@ -23,7 +23,7 @@ export type SortKey =
   | "range";
 
 /** From low to high. Everything else starts with the biggest */
-const SMALLEST_FIRST: SortKey[] = [
+export const SMALLEST_FIRST: SortKey[] = [
   "position",
   "bestPosition",
   "debutPosition",

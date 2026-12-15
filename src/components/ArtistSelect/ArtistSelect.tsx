@@ -1,7 +1,6 @@
-import { t } from "@utils/translate";
 import { useMemo, useRef, useState } from "react";
-import { Input } from "@components/Input";
 import { searchBy } from "@utils/searchBy";
+import { t } from "@utils/translate";
 import { useListParams } from "@utils/useListParams";
 import styles from "./ArtistSelect.module.scss";
 
@@ -22,24 +21,23 @@ export const ArtistSelect = ({ songs }: ArtistSelectProps) => {
       onBlur={({ currentTarget, relatedTarget }) =>
         !currentTarget.contains(relatedTarget) && setIsOpen(false)
       }
-      onKeyDown={({ key }) => {
-        if (key !== "Escape") return;
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !isOpen) return;
+        // Otherwise it closes the song that is open as well
+        event.stopPropagation();
         setIsOpen(false);
         buttonRef.current?.focus();
       }}
     >
-      <span id="artist-select">{t("Artists")}</span>
       <button
         ref={buttonRef}
         type="button"
         className={styles.button}
         aria-expanded={isOpen}
-        aria-describedby="artist-select"
         onClick={() => setIsOpen(!isOpen)}
       >
-        {selectedArtists.length
-          ? t("{amount} chosen", { amount: selectedArtists.length })
-          : t("All")}
+        {t("Artists")}
+        {selectedArtists.length > 0 && <span>{selectedArtists.length}</span>}
       </button>
       {isOpen && <Options songs={songs} />}
     </div>
@@ -72,8 +70,9 @@ const Options = ({ songs }: ArtistSelectProps) => {
   return (
     // Focusable, so that a click inside does not count as leaving
     <div className={styles.panel} tabIndex={-1}>
-      <Input
+      <input
         type="search"
+        className={styles.search}
         autoFocus
         value={query}
         onChange={({ target }) => setQuery(target.value)}
@@ -84,7 +83,7 @@ const Options = ({ songs }: ArtistSelectProps) => {
         {found.map(({ artist, amount }) => (
           <li key={artist}>
             <label>
-              <Input
+              <input
                 type="checkbox"
                 checked={selectedArtists.includes(artist)}
                 onChange={() => toggle(artist)}

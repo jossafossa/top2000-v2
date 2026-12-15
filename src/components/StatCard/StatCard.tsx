@@ -1,13 +1,13 @@
 import { t } from "@utils/translate";
-import { Score } from "@components/Score";
-import type { Score as ScoreType } from "@utils/getScore";
+import { MiniRow } from "@components/MiniRow";
+import type { Score } from "@utils/getScore";
 import styles from "./StatCard.module.scss";
 
 export type StatItem = {
   title: string;
   subtitle?: string;
   image: string;
-  score: ScoreType;
+  score: Score;
   onClick: () => void;
 };
 
@@ -31,19 +31,11 @@ export const StatCard = ({
       <p>{description}</p>
 
       <ol>
-        {items.map(({ title, subtitle, image, score, onClick }) => (
-          <li key={`${title}-${subtitle}`}>
-            <button type="button" onClick={onClick}>
-              <img src={image} alt="" loading="lazy" />
-              <span className={styles.name}>
-                <strong>{title}</strong>
-                {subtitle && <small>{subtitle}</small>}
-              </span>
-              <span className={styles.score}>
-                <Score {...score} />
-              </span>
-            </button>
-          </li>
+        {items.map(({ score, ...item }) => (
+          <MiniRow key={`${item.title}-${item.subtitle}`} {...item}>
+            <strong>{score.value}</strong>
+            <small>{score.detail}</small>
+          </MiniRow>
         ))}
       </ol>
 

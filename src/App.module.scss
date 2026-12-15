@@ -1,33 +1,68 @@
 @use "@css/mixins" as *;
 
-@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap");
-
+// The list and the panel scroll, the dial always stays on screen
 .container {
-  max-width: 960px;
-  margin: auto;
-  padding: 0 0.5rem 1rem;
-
-  @include breakpoint(sm) {
-    padding-inline: 1rem;
-  }
-}
-
-// Always on screen, while the page scrolls below it
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-  padding-block: 0.5rem 0.75rem;
-  background-color: var(--background);
+  height: 100dvh;
+}
+
+.band {
+  flex: none;
+  background-color: var(--band);
+  color: var(--band-color);
 }
 
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.25rem 0.5rem;
+  padding: 0.5rem 1rem 0.25rem;
+
+  @include breakpoint(md) {
+    flex-wrap: nowrap;
+    gap: 1.75rem;
+    padding: 0.75rem 1.5rem 0.25rem;
+  }
+}
+
+.brand {
+  display: none;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  font-stretch: 125%;
+  white-space: nowrap;
+
+  @include breakpoint(lg) {
+    display: block;
+  }
+}
+
+.search {
+  order: -1;
+  flex: 1 1 60%;
+
+  @include breakpoint(md) {
+    order: 0;
+    flex: 0 1 340px;
+    margin-left: auto;
+  }
+}
+
+.settings {
+  order: -1;
+  display: flex;
+
+  @include breakpoint(md) {
+    order: 0;
+    gap: 0.25rem;
+  }
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
 }

@@ -8,8 +8,10 @@ import { ReactRouter6Adapter } from "use-query-params/adapters/react-router-6";
 import { QueryParamProvider } from "use-query-params";
 import { BrowserRouter } from "react-router-dom";
 import { language } from "@utils/language";
+import { applyTheme, getTheme } from "@utils/theme";
 
 document.documentElement.lang = language;
+applyTheme(getTheme());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

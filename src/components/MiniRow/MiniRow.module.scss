@@ -1,0 +1,47 @@
+@use "@css/mixins" as *;
+
+.row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+
+  &:hover {
+    background-color: var(--hover);
+  }
+
+  > img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    background-color: var(--line);
+  }
+}
+
+.name {
+  > * {
+    @include one-line;
+  }
+
+  > small {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+}
+
+.end {
+  text-align: right;
+  white-space: nowrap;
+
+  > strong {
+    display: block;
+    font-size: 1.0625rem;
+  }
+
+  > small {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+}

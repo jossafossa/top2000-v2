@@ -14,5 +14,4 @@ pnpm run dev
 - add link to jossafossa.nl
 - add link to github.com
 - settings
-  - darkmode
   - compact mode

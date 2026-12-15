@@ -1,23 +1,30 @@
 import styles from "./App.module.scss";
-import { Filters } from "@components/Filters";
 import { LanguageSwitch } from "@components/LanguageSwitch";
 import { List } from "@components/List";
+import { SearchInput } from "@components/SearchInput";
+import { ThemeSwitch } from "@components/ThemeSwitch";
 import { ViewNav } from "@components/ViewNav";
+import { YearDial } from "@components/YearDial";
 
 function App() {
   return (
     <div className={styles.container}>
-      <div className={styles.bar}>
+      <header className={styles.band}>
         <div className={styles.top}>
+          <span className={styles.brand}>Top 2000</span>
           <ViewNav />
-          <LanguageSwitch />
+          <SearchInput className={styles.search} />
+          <div className={styles.settings}>
+            <LanguageSwitch />
+            <ThemeSwitch />
+          </div>
         </div>
-        <Filters />
-      </div>
+        <YearDial />
+      </header>
 
-      <main>
+      <div className={styles.body}>
         <List />
-      </main>
+      </div>
     </div>
   );
 }

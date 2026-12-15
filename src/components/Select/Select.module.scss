@@ -1,5 +1,10 @@
-@use "@css/mixins" as *;
-
 .select {
-  @include control;
+  height: 40px;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background-color: var(--background);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
 }

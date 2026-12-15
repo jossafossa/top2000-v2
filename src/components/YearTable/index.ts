@@ -1,1 +1,0 @@
-export { YearTable } from "./YearTable";

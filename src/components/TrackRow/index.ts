@@ -1,1 +1,1 @@
-export { TrackRow, ROW_HEIGHT } from "./TrackRow";
+export { TrackRow } from "./TrackRow";

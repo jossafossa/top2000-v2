@@ -10,138 +10,149 @@ import {
 import type { SortKey } from "./sortBy";
 import { YEARS } from "./years";
 
-export type View = "years" | "songs" | "artists" | "stats";
-/** Stats of the selected year, or of all years together */
-export type StatsPeriod = "year" | "all";
-/** What is on screen: a view, or the page of one artist */
-export type Page = View | "artist";
+export type View = "list" | "artists" | "stats";
 
-const DEFAULT_SORT: Record<Exclude<Page, "stats">, SortKey> = {
-  years: "position",
-  songs: "position",
+const DEFAULT_SORT: Record<View, SortKey> = {
+  list: "position",
   artists: "amountOfSongs",
-  artist: "bestPosition",
+  stats: "position",
 };
+
+/** The value of the year in the URL for all years together */
+const ALL_YEARS = "all";
 
 const PARAMS = {
   view: withDefault(
-    createEnumParam<View>(["years", "songs", "artists", "stats"]),
-    "years" as const
+    createEnumParam<View>(["list", "artists", "stats"]),
+    "list" as const
   ),
   year: StringParam,
-  period: withDefault(
-    createEnumParam<StatsPeriod>(["year", "all"]),
-    "year" as const
-  ),
   previous: StringParam,
   position: StringParam,
   direction: withDefault(BooleanParam, true),
   s: withDefault(StringParam, ""),
+  show: StringParam,
   song: StringParam,
   artist: StringParam,
   artists: ArrayParam,
-  show: StringParam,
-  artistYear: StringParam,
 };
 
 const NO_SORT = { position: undefined, direction: undefined };
-const NO_FILTERS = { s: undefined, artists: undefined, show: undefined };
+const NO_FILTERS = { s: undefined, show: undefined };
 
 /** A list with a sorting and filter, like the stats open */
 export type ListTarget = {
   view: View;
-  sort?: SortKey;
+  /** Undefined for all years together */
+  year: string | undefined;
+  sort: SortKey;
   isReversed?: boolean;
   show?: string;
-  year?: string;
-  artistYear?: string;
 };
 
 const getYearBefore = (year: string): string | undefined =>
   YEARS[YEARS.indexOf(year) + 1];
 
-/** The state of the list, which lives in the URL */
+/** The state of the app, which lives in the URL */
 export const useListParams = () => {
   const [params, setParams] = useQueryParams(PARAMS);
-
-  const selectedYear = YEARS.find((year) => year === params.year) ?? YEARS[0];
-  const compareYear =
-    YEARS.find((year) => year === params.previous && year !== selectedYear) ??
-    getYearBefore(selectedYear);
-
-  const page: Page = params.artist ? "artist" : params.view;
+  const { view } = params;
   const selectedArtists = useMemo(
     () => (params.artists ?? []).filter((artist) => artist !== null),
     [params.artists]
   );
 
-  /** Changes what the list shows, so start at the top again */
-  const updateList = (...args: Parameters<typeof setParams>) => {
-    setParams(...args);
-    window.scrollTo(0, 0);
-  };
+  const selectedYear =
+    params.year === ALL_YEARS
+      ? undefined
+      : (YEARS.find((year) => year === params.year) ?? YEARS[0]);
+  const yearBefore = selectedYear && getYearBefore(selectedYear);
+  const compareYear =
+    selectedYear &&
+    (YEARS.find((year) => year === params.previous && year !== selectedYear) ??
+      yearBefore);
 
   return {
-    page,
-    // Not every page has the same sort options
-    setView: (view: View) =>
-      updateList({ view, artist: undefined, show: undefined, ...NO_SORT }),
-    openList: ({ sort, isReversed, year, ...target }: ListTarget) =>
-      updateList({
-        ...NO_FILTERS,
-        ...target,
-        ...(year && { year, previous: undefined }),
+    view,
+    // Not every view has the same sort options
+    setView: (view: View) => setParams({ view, ...NO_SORT, ...NO_FILTERS }),
+    openList: ({ sort, isReversed, year, show, view }: ListTarget) =>
+      setParams({
+        view,
+        show,
+        s: undefined,
+        artists: undefined,
+        year: year ?? ALL_YEARS,
+        previous: undefined,
         position: sort,
         direction: isReversed ? false : undefined,
       }),
-    openedArtist: params.artist,
-    openArtist: useCallback(
-      (artist: string) => {
-        setParams({ artist, song: undefined, ...NO_SORT, ...NO_FILTERS });
-        window.scrollTo(0, 0);
-      },
-      [setParams]
-    ),
+    /** Undefined for all years together */
     selectedYear,
-    setSelectedYear: (year: string) => updateList({ year }),
-    statsPeriod: params.period,
-    setStatsPeriod: (period: StatsPeriod) => updateList({ period }),
+    setSelectedYear: (year: string | undefined) => {
+      const isOtherKind = (year === undefined) !== (selectedYear === undefined);
+
+      setParams({
+        year: year ?? ALL_YEARS,
+        // One year has other sort options and filters than all years
+        ...(isOtherKind && { ...NO_SORT, show: undefined }),
+        // The newest list has no year after it
+        ...(year === YEARS[0] &&
+          params.show === "leaving" && { show: undefined }),
+      });
+    },
     compareYear,
-    isComparedToYearBefore: compareYear === getYearBefore(selectedYear),
     // Only remember another year than the default, so it follows the selected year
     setCompareYear: (year: string) =>
-      updateList({
-        previous: year === getYearBefore(selectedYear) ? undefined : year,
-      }),
-    sortType: (params.position ??
-      (page === "stats" ? undefined : DEFAULT_SORT[page])) as SortKey,
+      setParams({ previous: year === yearBefore ? undefined : year }),
+    sortType: (params.position ?? DEFAULT_SORT[view]) as SortKey,
     sortDirection: params.direction,
     setSort: (position: SortKey, direction: boolean) =>
-      updateList({ position, direction }),
+      setParams({ position, direction }),
     searchQuery: params.s,
     setSearchQuery: (s: string) =>
-      updateList({ s: s || undefined }, "replaceIn"),
+      setParams(
+        {
+          s: s || undefined,
+          // The stats have nothing to search in
+          ...(view === "stats" && { view: "list", ...NO_SORT }),
+        },
+        "replaceIn"
+      ),
+    /** Only a part of the list, like the new songs */
+    selectedShow: params.show ?? undefined,
+    setSelectedShow: (show: string | undefined) => setParams({ show }),
     /** Only songs of these artists, or of everyone when empty */
     selectedArtists,
-    setSelectedArtists: (artists: string[]) => updateList({ artists }),
-    /** Only a part of the list, like the new songs */
-    selectedShow: params.show,
-    setSelectedShow: (show: string | undefined) => updateList({ show }),
-    /** Year of the list of artists, or undefined for all years */
-    artistYear: YEARS.find((year) => year === params.artistYear),
-    setArtistYear: (artistYear: string | undefined) =>
-      updateList({ artistYear, ...NO_SORT }),
-    clearFilters: () => updateList(NO_FILTERS),
+    setSelectedArtists: (artists: string[]) =>
+      setParams({ artists: artists.length ? artists : undefined }),
+    /** The list with only the songs of one artist, to search and sort */
+    openArtistInList: (artist: string) =>
+      setParams({
+        view: "list",
+        artists: [artist],
+        artist: undefined,
+        ...NO_SORT,
+        ...NO_FILTERS,
+      }),
     /** A song is found by its position in a year, like 2026-5 */
-    openedSong: params.song,
+    openedSong: params.song ?? undefined,
     openSong: useCallback(
       (year: string, position: number) =>
-        setParams({ song: `${year}-${position}` }),
+        setParams({ song: `${year}-${position}`, artist: undefined }),
       [setParams]
     ),
-    /** Shows another song in the popup, so going back still closes it */
+    /** Goes to another song, without a step extra in the history */
     switchSong: (year: string, position: number) =>
       setParams({ song: `${year}-${position}` }, "replaceIn"),
-    closeSong: () => setParams({ song: undefined }, "replaceIn"),
+    openedArtist: params.artist ?? undefined,
+    openArtist: useCallback(
+      (artist: string) => setParams({ artist, song: undefined }),
+      [setParams]
+    ),
+    /** Goes to another artist, without a step extra in the history */
+    switchArtist: (artist: string) => setParams({ artist }, "replaceIn"),
+    closePanel: () =>
+      setParams({ song: undefined, artist: undefined }, "replaceIn"),
   };
 };

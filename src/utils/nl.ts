@@ -3,28 +3,15 @@ export const nl = {
   // Navigation and filters
   View: "Weergave",
   Year: "Jaar",
-  Songs: "Nummers",
   Artists: "Artiesten",
-  Stats: "Stats",
-  "Search title or artist": "Zoek titel of artiest",
   "Search artist": "Zoek artiest",
-  "Search title": "Zoek titel",
   "Sort by": "Sorteer op",
   "Reverse the order": "Draai de volgorde om",
   "Compare to": "Vergelijk met",
   None: "Geen",
   Show: "Toon",
   Everything: "Alles",
-  All: "Alle",
   "All years": "Alle jaren",
-  "{amount} chosen": "{amount} gekozen",
-  "No artist found": "Geen artiest gevonden",
-  Period: "Periode",
-  "One year": "Eén jaar",
-  "All time": "Aller tijden",
-  "Active filters": "Actieve filters",
-  "Remove filter {label}": "Verwijder filter {label}",
-  "Clear all": "Wis alles",
 
   // Sorting
   Position: "Positie",
@@ -38,7 +25,6 @@ export const nl = {
   "Average position": "Gemiddelde positie",
   "Best position": "Beste positie",
   "First position": "Eerste positie",
-  "Latest position": "Laatste positie",
   "Longest break": "Langste pauze",
   "Number of breaks": "Aantal pauzes",
   "Years at number 1": "Jaren op nummer 1",
@@ -60,7 +46,6 @@ export const nl = {
   "Did not move": "Zelfde plek",
   "Higher than ever": "Hoger dan ooit",
   "Gone a year later": "Een jaar later weg",
-  Gone: "Verdwenen",
   "In every list": "In elke lijst",
   "Only once, then gone": "Eén keer, daarna weg",
   "In {year}": "In {year}",
@@ -71,34 +56,75 @@ export const nl = {
 
   // Lists
   "Top 2000 from {year}": "Top 2000 van {year}",
-  "{songs}, {amount} not in {year}": "{songs}, {amount} niet in {year}",
   "All songs since {year}": "Alle nummers sinds {year}",
   "All artists since {year}": "Alle artiesten sinds {year}",
   "Artists from {year}": "Artiesten van {year}",
-  "{songs}, {amount} in {year}": "{songs}, {amount} in {year}",
   "There are no songs of {artist} in the Top 2000.":
     "Er staan geen nummers van {artist} in de Top 2000.",
   "{times} in the list": "{times} in de lijst",
   new: "nieuw",
 
-  // Song popup and charts
+  // Songs and charts
   Song: "Nummer",
   Close: "Sluiten",
-  "Previous song": "Vorig nummer",
-  "Next song": "Volgend nummer",
   "{number} of {total}": "{number} van {total}",
   "of {total}": "van {total}",
   "in {year}": "in {year}",
   "This song could not be loaded. Reload the page to try again.":
     "Dit nummer kon niet worden geladen. Herlaad de pagina om het opnieuw te proberen.",
   "Position per year": "Positie per jaar",
-  "Line chart of the position per year. Use the arrow keys to read each year.":
-    "Lijngrafiek van de positie per jaar. Gebruik de pijltjestoetsen om elk jaar te lezen.",
   "Not in the list": "Niet in de lijst",
-  "Show all positions": "Toon alle posities",
-  "Show all years": "Toon alle jaren",
   "Songs in the list per year": "Nummers in de lijst per jaar",
   "New songs per year": "Nieuwe nummers per jaar",
+
+  "No artist found": "Geen artiest gevonden",
+  "Remove filter {label}": "Verwijder filter {label}",
+  "Clear all": "Wis alles",
+  "Left arrow key": "Pijltje naar links",
+  "Right arrow key": "Pijltje naar rechts",
+  "Search and sort in the list": "Zoek en sorteer in de lijst",
+
+  // Dial, list and panel
+  List: "Lijst",
+  Records: "Records",
+  Dark: "Donker",
+  Light: "Licht",
+  "Song, artist or position": "Nummer, artiest of positie",
+  "Pick a year, or a song to see its history here":
+    "Kies een jaar, of een nummer om hier zijn historie te zien",
+  "Number {position}": "Nummer {position}",
+  "Jump to position": "Spring naar positie",
+  Climbed: "Gestegen",
+  Dropped: "Gedaald",
+  Back: "Terug",
+  "The list could not be loaded. Reload the page to try again.":
+    "De lijst kon niet worden geladen. Herlaad de pagina om het opnieuw te proberen.",
+  "Nothing matches “{query}”. Try another spelling, or a position.":
+    "Niets gevonden voor “{query}”. Probeer een andere spelling, of een positie.",
+  "Nothing here. Pick another year or filter.":
+    "Hier staat niets. Kies een ander jaar of filter.",
+  Previous: "Vorige",
+  Next: "Volgende",
+  "On the radio {day} at {time}.": "Op de radio op {day} om {time}.",
+  "More by {artist}": "Meer van {artist}",
+  "Number {position} of all songs, by average position.":
+    "Nummer {position} van alle nummers, op gemiddelde positie.",
+  "Not in the list of {year}.": "Niet in de lijst van {year}.",
+  "Number {position} in {year}.": "Nummer {position} in {year}.",
+  "Number {position} in {year}, for the first time.":
+    "Nummer {position} in {year}, voor het eerst.",
+  "Number {position} in {year}, and not in {compareYear}.":
+    "Nummer {position} in {year}, en niet in {compareYear}.",
+  "Number {position} in {year}, the same as in {compareYear}.":
+    "Nummer {position} in {year}, net als in {compareYear}.",
+  "Number {position} in {year}, up {places} from {previous} in {compareYear}.":
+    "Nummer {position} in {year}, {places} hoger dan {previous} in {compareYear}.",
+  "Number {position} in {year}, down {places} from {previous} in {compareYear}.":
+    "Nummer {position} in {year}, {places} lager dan {previous} in {compareYear}.",
+  "Songs by position in {year}": "Nummers op positie in {year}",
+  "Songs by best position": "Nummers op beste positie",
+  "Records of {year}": "Records van {year}",
+  "Records of all years": "Records van alle jaren",
 
   // Scores
   "{previous} to {position}": "{previous} naar {position}",
@@ -120,9 +146,7 @@ export const nl = {
   "{before} to {songs}": "{before} naar {songs}",
   "points, {songs}": "punten, {songs}",
 
-  // Stats
-  "Stats of {year}": "Stats van {year}",
-  "Stats of all time": "Stats aller tijden",
+  // Records
   "Compared to {year}": "Vergeleken met {year}",
   "The first Top 2000, so there is nothing to compare it with":
     "De eerste Top 2000, dus er is niets om mee te vergelijken",

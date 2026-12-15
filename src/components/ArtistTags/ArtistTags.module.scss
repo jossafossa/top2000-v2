@@ -1,0 +1,31 @@
+@use "@css/mixins" as *;
+
+.tags {
+  @include scroll-sideways;
+  flex: 1 1 100%;
+  display: flex;
+  gap: 0.375rem;
+
+  > li {
+    flex: none;
+  }
+}
+
+.tag,
+.clear {
+  height: 32px;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.tag {
+  border-radius: 4px;
+  background-color: var(--amber);
+  color: var(--on-amber);
+}
+
+.clear {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

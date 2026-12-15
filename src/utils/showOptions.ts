@@ -5,6 +5,8 @@ import { YEARS } from "./years";
 type ShowOption<T> = {
   label: string;
   test: (item: T) => boolean;
+  /** Only used by the stats, so not a choice in the list */
+  isHidden?: boolean;
 };
 
 /** Parts of the list of a year */
@@ -20,6 +22,15 @@ export const YEAR_SHOW: Record<string, ShowOption<RankedTrack>> = {
   stayed: {
     label: t("Not new"),
     test: ({ isNew }) => !isNew,
+    isHidden: true,
+  },
+  climbed: {
+    label: t("Climbed"),
+    test: ({ change = 0, isNew }) => change > 0 && !isNew,
+  },
+  dropped: {
+    label: t("Dropped"),
+    test: ({ change = 0, isNew }) => change < 0 && !isNew,
   },
   unmoved: {
     label: t("Did not move"),
@@ -76,3 +87,19 @@ export const filterByShow = <T>(
   const option = show ? options[show] : undefined;
   return option ? items.filter(option.test) : items;
 };
+
+/** Everything and every part that a list can show, with the number of songs */
+export const getShowChips = <T>(
+  items: T[],
+  options: Record<string, ShowOption<T>>,
+  selected: string | undefined
+) => [
+  { value: undefined, label: t("Everything"), amount: items.length },
+  ...Object.entries(options)
+    .filter(([show, { isHidden }]) => !isHidden || show === selected)
+    .map(([show, { label, test }]) => ({
+      value: show,
+      label,
+      amount: items.filter(test).length,
+    })),
+];

@@ -1,64 +1,81 @@
-import type { PropsWithChildren } from "react";
+import classNames from "classnames";
+import type { ReactNode } from "react";
+import type { Score } from "@utils/getScore";
 import styles from "./TrackRow.module.scss";
 
-/** Height of a row including its margin, in px */
-export const ROW_HEIGHT = 86;
-
-type TrackRowProps = PropsWithChildren<{
+type TrackRowProps = {
+  position: number;
   image: string;
   title: string;
   subtitle?: string;
-  position?: number;
+  change?: ReactNode;
+  /** Small chart of all years */
+  history?: ReactNode;
+  score?: Score;
+  /** The list is about the score, so a phone shows it instead of the history */
+  isScoreFirst?: boolean;
+  isSelected: boolean;
   onClick: () => void;
   onSubtitleClick?: () => void;
-}>;
+};
 
 export const TrackRow = ({
+  position,
   image,
   title,
   subtitle,
-  position,
+  change,
+  history,
+  score,
+  isScoreFirst = false,
+  isSelected,
   onClick,
   onSubtitleClick,
-  children,
 }: TrackRowProps) => {
   return (
-    <div className={styles.container}>
-      {position !== undefined && (
-        <span className={styles.position}>
-          <strong>{position}</strong>
-        </span>
+    <article
+      className={classNames(
+        styles.row,
+        isSelected && styles.selected,
+        isScoreFirst && styles.scoreFirst
       )}
+    >
+      <strong className={styles.position}>{position}</strong>
+      <span className={styles.change}>{change}</span>
+      {/* The key removes the previous cover while the next one loads */}
+      <img key={image} src={image} alt="" loading="lazy" />
 
-      <article className={styles.track}>
-        <header>
-          <picture>
-            <img src={image} alt="" />
-          </picture>
-        </header>
+      <div className={styles.name}>
+        <h2>
+          <button
+            type="button"
+            aria-current={isSelected || undefined}
+            onClick={onClick}
+          >
+            {title}
+          </button>
+        </h2>
+        {subtitle && (
+          <button
+            type="button"
+            className={styles.subtitle}
+            onClick={onSubtitleClick}
+          >
+            {subtitle}
+          </button>
+        )}
+      </div>
 
-        <section>
-          <h2>
-            <button type="button" onClick={onClick}>
-              {title}
-            </button>
-          </h2>
+      <div className={styles.history}>{history}</div>
 
-          {subtitle !== undefined && (
-            <h3>
-              {onSubtitleClick ? (
-                <button type="button" onClick={onSubtitleClick}>
-                  {subtitle}
-                </button>
-              ) : (
-                subtitle
-              )}
-            </h3>
-          )}
-        </section>
-
-        {children}
-      </article>
-    </div>
+      <p className={styles.score}>
+        {score && (
+          <>
+            <strong>{score.value}</strong>
+            <small>{score.detail}</small>
+          </>
+        )}
+      </p>
+    </article>
   );
 };

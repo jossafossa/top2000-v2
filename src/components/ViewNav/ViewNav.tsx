@@ -3,14 +3,13 @@ import styles from "./ViewNav.module.scss";
 import { useListParams, type View } from "@utils/useListParams";
 
 const VIEWS: { type: View; label: string }[] = [
-  { type: "years", label: t("Year") },
-  { type: "songs", label: t("Songs") },
+  { type: "list", label: t("List") },
   { type: "artists", label: t("Artists") },
-  { type: "stats", label: t("Stats") },
+  { type: "stats", label: t("Records") },
 ];
 
 export const ViewNav = () => {
-  const { page, setView } = useListParams();
+  const { view, setView } = useListParams();
 
   return (
     <nav className={styles.nav} aria-label={t("View")}>
@@ -19,7 +18,7 @@ export const ViewNav = () => {
           key={type}
           type="button"
           className={styles.view}
-          aria-current={page === type ? "page" : undefined}
+          aria-current={view === type ? "page" : undefined}
           onClick={() => setView(type)}
         >
           {label}

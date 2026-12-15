@@ -3,57 +3,50 @@
 :root {
   color-scheme: light dark;
 
-  --primary: #4e94ec;
-  --white: white;
-  --dark-white: #e7eff4;
-  --black: rgb(24, 24, 27);
-  --light-black: rgb(37, 45, 63);
-  --blue: #6e8ac5;
-  --positive: #4cbb8d;
-  --negative: #d6366a;
+  --amber: #ffc247;
+  --on-amber: #10231e;
 
-  --background: light-dark(var(--white), var(--black));
-  --foreground: light-dark(var(--dark-white), var(--light-black));
-  --color: light-dark(var(--black), var(--white));
-}
+  --background: light-dark(#f4f7f5, #0f1b18);
+  --color: light-dark(#10231e, #e6efea);
+  --muted: light-dark(#52645c, #9db2a9);
+  --line: light-dark(#d3ddd7, #263a34);
+  --hover: light-dark(#e7eeea, #182823);
+  --selected: light-dark(#ffefc4, #40351a);
+  --positive: light-dark(#0b7350, #63d3a4);
+  --negative: light-dark(#b3400f, #ff9e6d);
+  --mark: light-dark(#d98a00, #ffc247);
 
-html {
-  scrollbar-gutter: stable;
-
-  &:has(dialog[open]) {
-    overflow: hidden;
-  }
+  // The dial, which is dark in both themes
+  --band: light-dark(#123f36, #0b2f28);
+  --band-deep: light-dark(#0c332b, #07231e);
+  --band-hover: light-dark(#1b5044, #123f36);
+  --band-color: #eaf3ee;
+  --band-muted: #a5c4b7;
+  --band-line: #2c5c50;
+  --band-bar: #5e9583;
 }
 
 body {
   margin: 0;
-  padding: 0;
-  font-family: "Quicksand", sans-serif;
+  font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--color);
   background-color: var(--background);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
 }
 
 strong {
-  font-weight: 700;
-}
-
-picture {
-  display: block;
-
-  > img {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-}
-
-h1 {
-  font-size: 2rem;
   font-weight: 700;
 }
 

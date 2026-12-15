@@ -1,0 +1,245 @@
+@use "@css/mixins" as *;
+
+$plot-height: 92px; // PLOT_HEIGHT in Dial.tsx
+$years-width: 1288px; // 46px for a year
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    padding-inline: 1.5rem;
+  }
+
+  > legend {
+    @include visually-hidden;
+  }
+
+  input {
+    @include visually-hidden;
+  }
+
+  label {
+    cursor: pointer;
+
+    &:has(:focus-visible) {
+      @include focus-border;
+    }
+  }
+}
+
+.side {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.125rem 1rem;
+
+  @include breakpoint(md) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 156px;
+    padding: 0.75rem 1rem 0 0;
+  }
+
+  > p {
+    order: 1;
+    flex: 1;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    color: var(--band-muted);
+    font-size: 0.8125rem;
+    text-align: right;
+
+    @include breakpoint(md) {
+      order: 0;
+      flex: none;
+      -webkit-line-clamp: 3;
+      text-align: left;
+    }
+  }
+
+  strong {
+    color: var(--band-color);
+    font-size: 0.9375rem;
+
+    @include breakpoint(md) {
+      display: block;
+    }
+  }
+}
+
+.all {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-bottom: 4px solid transparent;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:has(:checked) {
+    color: var(--amber);
+    border-bottom-color: var(--amber);
+    font-weight: 800;
+  }
+}
+
+.scale {
+  @include scroll-sideways;
+  flex: 1;
+  min-width: 0;
+}
+
+.years {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  // The line has to be as wide as the years, also when they don't fit
+  min-width: $years-width;
+
+  @include breakpoint(xl) {
+    min-width: 0;
+  }
+
+  > svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    height: $plot-height;
+    pointer-events: none;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--band-color);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.year {
+  position: relative;
+  height: $plot-height + 44px;
+  border-bottom: 4px solid transparent;
+  color: var(--band-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+
+  // A tick on the dial
+  &::before {
+    content: "";
+    position: absolute;
+    top: $plot-height;
+    left: calc(50% - 0.5px);
+    width: 1px;
+    height: 10px;
+    background-color: currentColor;
+    opacity: 0.6;
+  }
+
+  &:hover {
+    background-color: var(--band-hover);
+  }
+
+  &:has(:checked) {
+    background-color: var(--band-deep);
+    border-bottom-color: var(--amber);
+    color: var(--amber);
+    font-weight: 800;
+
+    &::before {
+      left: calc(50% - 1.5px);
+      width: 3px;
+      opacity: 1;
+    }
+  }
+}
+
+.label {
+  position: absolute;
+  inset: auto 0 8px;
+  font-stretch: 88%;
+
+  :checked ~ & {
+    bottom: 6px;
+    font-size: 1rem;
+    font-stretch: 100%;
+  }
+}
+
+// The number is above the point or bar
+.point,
+.bar {
+  position: absolute;
+  top: calc(var(--top) - 21px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  font-size: 0.75rem;
+  font-stretch: 80%;
+
+  &::after {
+    content: "";
+    position: absolute;
+  }
+}
+
+.point::after {
+  top: 16.5px;
+  left: calc(50% - 4.5px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--band-color);
+
+  :checked ~ & {
+    background-color: var(--amber);
+  }
+}
+
+.bar::after {
+  top: 21px;
+  left: 18%;
+  right: 18%;
+  height: calc(#{$plot-height} - var(--top));
+  background-color: var(--band-bar);
+
+  :checked ~ & {
+    background-color: var(--amber);
+  }
+}
+
+// Nothing to draw, so save the space on a phone
+.empty {
+  @media screen and (max-width: 767px) {
+    flex-direction: row;
+
+    .side {
+      padding-right: 0.625rem;
+
+      > p {
+        display: none;
+      }
+    }
+
+    .all,
+    .year {
+      height: 56px;
+    }
+
+    .year::before {
+      top: 8px;
+    }
+  }
+}

@@ -1,0 +1,113 @@
+@use "@css/mixins" as *;
+
+.bar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.75rem;
+  padding: 0.75rem 1rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+
+  @include breakpoint(md) {
+    gap: 0.625rem 1.25rem;
+    padding: 1rem 1.5rem 0.625rem;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  select {
+    color: var(--color);
+  }
+}
+
+.filters {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.title {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+
+  @include breakpoint(md) {
+    flex: 1;
+  }
+
+  // The dial already shows the year
+  &:not(:last-child) {
+    @media screen and (max-width: 767px) {
+      @include visually-hidden;
+    }
+  }
+
+  > h1 {
+    font-size: 1.375rem;
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.1;
+
+    @include breakpoint(md) {
+      font-size: 1.875rem;
+    }
+  }
+
+  > p {
+    color: var(--muted);
+  }
+}
+
+.sort {
+  flex: 1;
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+
+  @include breakpoint(md) {
+    flex: none;
+  }
+
+  > label {
+    flex: 1;
+    min-width: 0;
+
+    > span {
+      @media screen and (max-width: 767px) {
+        @include visually-hidden;
+      }
+    }
+  }
+
+  select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.direction {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 700;
+  text-align: center;
+
+  &:hover {
+    background-color: var(--hover);
+  }
+}

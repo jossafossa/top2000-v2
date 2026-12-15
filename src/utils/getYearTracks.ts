@@ -1,27 +1,30 @@
 import type { EnhancedTrack, RankedTrack } from "@assets/Top2000Api";
 import { getRelativePositions } from "./getRelativePositions";
 
-/** The list of a year, compared to the year before, made from all songs */
+/** The list of a year, compared to another year, made from all songs */
 export const getYearTracks = (
   songs: EnhancedTrack[],
-  year: string
+  year: string,
+  compareYear: string | undefined
 ): RankedTrack[] => {
-  const yearBefore = Number(year) - 1;
-  const tracks = songs
+  const songsInYear = songs
     .filter(({ positions }) => positions[year])
-    .map(({ title, artist, artists, image, positions, history }) => ({
+    .sort((a, b) => a.positions[year] - b.positions[year]);
+  const tracks = songsInYear.map(
+    ({ title, artist, artists, image, positions, history }) => ({
       ...history[year],
       title,
       artist,
       artists,
       image,
+      positions,
       position: positions[year],
-      apiPrefPosition: positions[yearBefore] ?? 0,
-    }))
-    .sort((a, b) => a.position - b.position);
+      apiPrefPosition: positions[Number(year) - 1] ?? 0,
+    })
+  );
 
   return getRelativePositions(
     tracks,
-    ({ apiPrefPosition }) => apiPrefPosition || undefined
+    compareYear ? ({ positions }) => positions?.[compareYear] : undefined
   );
 };
