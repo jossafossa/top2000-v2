@@ -1,6 +1,7 @@
 import { Position } from "@components/Position";
 import { LazyScroller } from "@components/LazyScroller";
 import { ListHeader } from "@components/ListHeader";
+import { SongDialog } from "@components/SongDialog";
 import { ROW_HEIGHT } from "@components/TrackRow";
 import { formatAmount } from "@utils/formatAmount";
 import { useListParams } from "@utils/useListParams";
@@ -35,6 +36,10 @@ export const YearList = () => {
             onSelectArtist={openArtist}
           />
         )}
+      />
+      <SongDialog
+        list={positions}
+        getPlace={({ position }) => ({ year: selectedYear, position })}
       />
     </>
   );

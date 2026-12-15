@@ -103,6 +103,9 @@ export const useListParams = () => {
         setParams({ song: `${year}-${position}` }),
       [setParams]
     ),
+    /** Shows another song in the popup, so going back still closes it */
+    switchSong: (year: string, position: number) =>
+      setParams({ song: `${year}-${position}` }, "replaceIn"),
     closeSong: () => setParams({ song: undefined }, "replaceIn"),
   };
 };

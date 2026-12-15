@@ -23,8 +23,7 @@ export const Song = memo(function Song({
   onSelect,
   onSelectArtist,
 }: SongProps) {
-  const { title, artist, image, position, positions } = song;
-  const latestYear = Object.keys(positions).pop()!;
+  const { title, artist, image, position, bestYear, bestPosition } = song;
   const value = getSortedValue(song, sortType);
 
   return (
@@ -34,7 +33,7 @@ export const Song = memo(function Song({
       subtitle={artist}
       position={position}
       onSubtitleClick={() => onSelectArtist(artist)}
-      onClick={() => onSelect(latestYear, positions[latestYear])}
+      onClick={() => onSelect(bestYear, bestPosition)}
     >
       <footer>{value !== undefined && <Label>{value}</Label>}</footer>
     </TrackRow>

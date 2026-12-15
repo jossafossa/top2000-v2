@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { ListHeader } from "@components/ListHeader";
+import { SongDialog } from "@components/SongDialog";
 import { SongsPerYearChart } from "@components/SongsPerYearChart";
 import { Spinner } from "@components/Spinner";
 import { TrackRow } from "@components/TrackRow";
@@ -69,6 +70,14 @@ export const ArtistPage = () => {
           </TrackRow>
         ))}
       </div>
+
+      <SongDialog
+        list={songs}
+        getPlace={({ bestYear, bestPosition }) => ({
+          year: bestYear,
+          position: bestPosition,
+        })}
+      />
     </>
   );
 };

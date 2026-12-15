@@ -1,5 +1,10 @@
-import { useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import {
+  useEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { useNavigate } from "react-router-dom";
 import type { EnhancedTrack } from "@assets/Top2000Api";
 import { PositionChart } from "@components/PositionChart";
 import { Spinner } from "@components/Spinner";
@@ -8,13 +13,18 @@ import { YEARS } from "@utils/years";
 import { useGetSongsQuery } from "../../store";
 import styles from "./SongDialog.module.scss";
 
-export const SongDialog = () => {
-  const { openedSong, closeSong } = useListParams();
-  const navigate = useNavigate();
-  // Not when the app was opened on a link to this song
-  const canGoBack = useLocation().key !== "default";
+/** A song is found by its position in a year */
+type Place = { year: string; position: number };
 
-  // Also runs while closed: it prefetches all years, so songs open without waiting
+type SongDialogProps<T> = {
+  /** The list on screen, to go to the previous and next song */
+  list: T[];
+  getPlace: (item: T) => Place;
+};
+
+export function SongDialog<T>({ list, getPlace }: SongDialogProps<T>) {
+  const { openedSong, switchSong, closeSong } = useListParams();
+  const navigate = useNavigate();
   const { data: songs, isFetching } = useGetSongsQuery(YEARS);
 
   if (!openedSong) return null;
@@ -24,10 +34,57 @@ export const SongDialog = () => {
     ({ positions }) => positions[year] === Number(position)
   );
 
+  const index = list.findIndex((item) => {
+    const place = getPlace(item);
+    return song?.positions[place.year] === place.position;
+  });
+
+  const goTo = (newIndex: number) => {
+    if (index === -1 || !list[newIndex]) return;
+    const place = getPlace(list[newIndex]);
+    switchSong(place.year, place.position);
+  };
+
+  // React Router counts the pages in the app: 0 when it was opened on this song
+  const close = () =>
+    window.history.state?.idx > 0 ? navigate(-1) : closeSong();
+
   return (
     <Dialog
       label={song?.title ?? "Song"}
-      onClose={() => (canGoBack ? navigate(-1) : closeSong())}
+      onClose={close}
+      onKeyDown={(event) => {
+        // The chart uses the arrow keys as well
+        if (event.defaultPrevented) return;
+        if (event.key === "ArrowLeft") goTo(index - 1);
+        if (event.key === "ArrowRight") goTo(index + 1);
+      }}
+      toolbar={
+        index !== -1 && (
+          <>
+            {/* Not disabled at the ends: that would lose the focus */}
+            <button
+              type="button"
+              onClick={() => goTo(index - 1)}
+              aria-disabled={index === 0}
+              aria-label="Previous song"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(index + 1)}
+              aria-disabled={index === list.length - 1}
+              aria-label="Next song"
+            >
+              ›
+            </button>
+            <span aria-live="polite">
+              {index + 1} of {list.length}
+            </span>
+          </>
+        )
+      }
     >
       {song && <SongDetails song={song} />}
       {!song && isFetching && <Spinner />}
@@ -36,15 +93,23 @@ export const SongDialog = () => {
       )}
     </Dialog>
   );
-};
+}
 
 type DialogProps = {
   label: string;
   onClose: () => void;
-  children: React.ReactNode;
+  onKeyDown: (event: KeyboardEvent) => void;
+  toolbar: ReactNode;
+  children: ReactNode;
 };
 
-const Dialog = ({ label, onClose, children }: DialogProps) => {
+const Dialog = ({
+  label,
+  onClose,
+  onKeyDown,
+  toolbar,
+  children,
+}: DialogProps) => {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -57,14 +122,18 @@ const Dialog = ({ label, onClose, children }: DialogProps) => {
       className={styles.dialog}
       aria-label={label}
       onClose={onClose}
+      onKeyDown={onKeyDown}
       // The content fills the dialog, so this is a click on the backdrop
       onClick={({ target, currentTarget }) =>
         target === currentTarget && currentTarget.close()
       }
     >
       <div className={styles.content}>
-        <form method="dialog" className={styles.close}>
-          <button aria-label="Close">✕</button>
+        <form method="dialog" className={styles.toolbar}>
+          {toolbar}
+          <button className={styles.close} aria-label="Close">
+            ✕
+          </button>
         </form>
         {children}
       </div>
@@ -81,7 +150,8 @@ const SongDetails = ({ song }: { song: EnhancedTrack }) => {
   return (
     <>
       <header className={styles.header}>
-        <img src={image} alt="" />
+        {/* The key removes the previous cover while the next one loads */}
+        <img key={image} src={image} alt="" />
         <div>
           <h2>{title}</h2>
           <p>

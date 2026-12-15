@@ -1,7 +1,6 @@
 import styles from "./App.module.scss";
 import { Filters } from "@components/Filters";
 import { List } from "@components/List";
-import { SongDialog } from "@components/SongDialog";
 import { ViewNav } from "@components/ViewNav";
 
 function App() {
@@ -15,8 +14,6 @@ function App() {
       <main>
         <List />
       </main>
-
-      <SongDialog />
     </div>
   );
 }
