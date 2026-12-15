@@ -16,6 +16,8 @@ export type Track = {
   position: number;
   /** Position in the list of the year before, 0 when it was not in there */
   apiPrefPosition: number;
+  /** When it is on the radio, missing in lists that were cached before */
+  airTime?: number;
 };
 
 export type RankedTrack = ListedTrack & {
@@ -29,6 +31,7 @@ export type ListedTrack = Track &
   Partial<YearStats> & {
     /** The artist, and the artists it is a collab of */
     artists: string[];
+    positions?: Record<string, number>;
   };
 
 /** A song with its position in every year it was in the list */
@@ -56,6 +59,8 @@ export type Artist = {
   /** 2000 for a number 1, down to 1 for number 2000 */
   points: number;
   bestPosition: number;
+  /** Songs in the list of every year, also in the stats of one year */
+  songsPerYear: Record<string, number>;
   /** Cover of the highest song */
   image: string;
 };
@@ -118,7 +123,7 @@ export class Top2000Api {
 
   private async loadYear(year: string) {
     const cached = await readYear(year);
-    if (cached && !isOutdated(year, cached.cachedAt)) return cached.tracks;
+    if (cached && !isOutdated(year, cached)) return cached.tracks;
 
     try {
       const tracks = await this.downloadYear(year);
@@ -161,12 +166,13 @@ export class Top2000Api {
   }
 
   transformResponse(response: ApiResponse): Track[] {
-    return response.positions.map(({ track, position }) => ({
+    return response.positions.map(({ track, position, broadcastUnixTime }) => ({
       artist: track.artist,
       title: track.title,
       image: track.coverUrl ? downSize(track.coverUrl) : UNKNOWN_IMAGE,
       position: position.current,
       apiPrefPosition: position.previous,
+      airTime: broadcastUnixTime,
     }));
   }
 }

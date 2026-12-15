@@ -1,6 +1,14 @@
 import { createSelector } from "@reduxjs/toolkit";
 import type { Artist, EnhancedTrack } from "@assets/Top2000Api";
 
+const countPerYear = (songs: EnhancedTrack[]) => {
+  const amounts: Record<string, number> = {};
+  for (const year of songs.flatMap(({ positions }) => Object.keys(positions))) {
+    amounts[year] = (amounts[year] ?? 0) + 1;
+  }
+  return amounts;
+};
+
 /** Remembers the result, so the list and the page of an artist share it */
 export const groupByArtist = createSelector(
   [(songs: EnhancedTrack[]) => songs],
@@ -19,6 +27,7 @@ export const groupByArtist = createSelector(
       artist,
       songs: artistSongs,
       amountOfSongs: artistSongs.length,
+      songsPerYear: countPerYear(artistSongs),
       points: artistSongs
         .flatMap(({ positions }) => Object.values(positions))
         .reduce((total, position) => total + 2001 - position, 0),

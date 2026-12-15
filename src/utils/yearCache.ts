@@ -12,9 +12,10 @@ const ONE_DAY = 24 * 60 * 60 * 1000;
 // The cache used to be one big localStorage entry
 localStorage.removeItem("songs");
 
-/** Only the newest list can still change */
-export const isOutdated = (year: string, cachedAt: Date) =>
-  year === YEARS[0] && Date.now() - cachedAt.getTime() > ONE_DAY;
+/** Only the newest list can still change, and needs its air times */
+export const isOutdated = (year: string, { tracks, cachedAt }: CachedYear) =>
+  year === YEARS[0] &&
+  (Date.now() - cachedAt.getTime() > ONE_DAY || !tracks.some((track) => "airTime" in track));
 
 // The cache is optional: without it (blocked, full disk) every visit downloads
 export const readYear = async (year: string) => {
